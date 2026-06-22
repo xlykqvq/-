@@ -1,0 +1,7740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>临床医学概论刷题站</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f8;
+      --text: #172033;
+      --muted: #687386;
+      --border: #dfe6ef;
+      --primary: #246bfe;
+      --primary-soft: #e7efff;
+      --success: #138a4b;
+      --success-soft: #e7f6ee;
+      --danger: #ca3444;
+      --danger-soft: #fdecef;
+      --warning: #a76405;
+      --shadow: 0 10px 30px rgba(31, 45, 61, 0.08);
+      --radius: 8px;
+    }
+    [data-theme="dark"] {
+      --bg: #111827;
+      --surface: #182235;
+      --surface-2: #202c42;
+      --text: #eef3fb;
+      --muted: #a8b3c5;
+      --border: #304058;
+      --primary: #7aa2ff;
+      --primary-soft: #223250;
+      --success: #5bd38d;
+      --success-soft: #1d3a2c;
+      --danger: #ff7b88;
+      --danger-soft: #45252d;
+      --warning: #f1b866;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 0;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      transition: transform .12s ease, background .12s ease, color .12s ease;
+      white-space: nowrap;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.primary { background: var(--primary); color: white; }
+    button.success { background: var(--success); color: white; }
+    button.danger { background: var(--danger); color: white; }
+    button.ghost { background: transparent; border: 1px solid var(--border); }
+    button.icon { width: 39px; height: 39px; padding: 0; }
+    button.active { background: var(--primary); color: white; }
+    .app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; min-width: 220px; }
+    .brand i { color: var(--primary); }
+    .nav { display: flex; gap: 8px; flex: 1; overflow-x: auto; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .layout { display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      background: var(--surface);
+      overflow-y: auto;
+    }
+    .main { padding: 22px; overflow: auto; }
+    .panel, .card, .quiz-card, .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: 14px; margin-bottom: 14px; box-shadow: none; }
+    .panel h3 { margin: 0 0 10px; font-size: 15px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    label { color: var(--muted); font-size: 13px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 10px 11px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .stat.clickable { cursor: pointer; }
+    .stat.clickable:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; font-size: 26px; margin-top: 4px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .question-list { display: grid; gap: 12px; }
+    .knowledge-list { display: grid; gap: 12px; }
+    .card { padding: 15px; box-shadow: none; }
+    .card-head { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    .badge.success { color: var(--success); background: var(--success-soft); }
+    .badge.danger { color: var(--danger); background: var(--danger-soft); }
+    .qtext { margin: 0; font-weight: 650; }
+    .muted { color: var(--muted); }
+    .knowledge-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .knowledge-link {
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .knowledge-card { padding: 16px; scroll-margin-top: 84px; }
+    .knowledge-card.highlight { outline: 3px solid var(--primary); }
+    .knowledge-card h3 { margin: 0 0 8px; }
+    .knowledge-summary { color: var(--muted); margin: 0 0 12px; }
+    .knowledge-layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .knowledge-layer { background: var(--surface-2); border-radius: 7px; padding: 10px; }
+    .knowledge-layer h4 { margin: 0 0 6px; font-size: 14px; }
+    .knowledge-layer ul { margin: 0; padding-left: 18px; }
+    .knowledge-detail-grid { display: grid; gap: 12px; }
+    .knowledge-detail-section { background: var(--surface-2); border-radius: 7px; padding: 12px; }
+    .knowledge-detail-section h3 { margin: 0 0 8px; font-size: 16px; }
+    .knowledge-detail-section ul { margin: 0; padding-left: 18px; }
+    .related-questions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .options-preview { margin-top: 10px; display: none; gap: 7px; }
+    .options-preview.open { display: grid; }
+    .option-small { color: var(--muted); background: var(--surface-2); border-radius: 7px; padding: 7px 9px; }
+    .empty {
+      padding: 45px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .quiz-wrap { max-width: 920px; margin: 0 auto; }
+    .quiz-card { padding: 20px; }
+    .progress-line { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 14px 0 18px; }
+    .progress-line div { height: 100%; width: 0%; background: var(--primary); transition: width .2s ease; }
+    .quiz-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+    .quiz-question { font-size: 19px; font-weight: 750; margin: 10px 0 16px; white-space: pre-wrap; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      text-align: left;
+      justify-content: flex-start;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: normal;
+      padding: 13px;
+    }
+    .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--text); }
+    .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--text); }
+    .answer-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .answer-box.open { display: block; }
+    .answer-box strong { color: var(--primary); }
+    .result-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .result-banner.open { display: block; }
+    .result-banner.correct { color: var(--success); background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+    .result-banner.wrong { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+    .quiz-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .left-actions, .right-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(900px, 100%); max-height: 86vh; overflow: auto; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .category-stats { display: grid; gap: 10px; }
+    .category-row {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) 80px 80px 80px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 7px;
+      background: var(--surface-2);
+    }
+    .answered-list { display: grid; gap: 10px; }
+    .answered-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 12px;
+      border-radius: 7px;
+      background: var(--surface-2);
+    }
+    .answered-item p { margin: 6px 0 0; }
+    .drawer-toggle { display: none; }
+    .loading { padding: 30px; text-align: center; color: var(--muted); }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 64px;
+        bottom: 0;
+        width: min(86vw, 320px);
+        transform: translateX(-105%);
+        transition: transform .18s ease;
+        z-index: 25;
+      }
+      body.sidebar-open .sidebar { transform: translateX(0); }
+      .drawer-toggle { display: inline-flex; }
+      .brand { min-width: auto; }
+      .brand span { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .knowledge-layers { grid-template-columns: 1fr; }
+      .main { padding: 14px; }
+      .category-row { grid-template-columns: 1fr 52px 52px 58px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon ghost drawer-toggle" id="sidebarBtn" title="筛选"><i class="fa-solid fa-bars"></i></button>
+      <div class="brand"><i class="fa-solid fa-notes-medical"></i><span>临床医学概论刷题站</span></div>
+      <nav class="nav">
+        <button id="tabList" class="active"><i class="fa-solid fa-list"></i>题目列表</button>
+        <button id="tabPractice"><i class="fa-solid fa-pen-to-square"></i>开始刷题</button>
+        <button id="tabWrong"><i class="fa-solid fa-circle-xmark"></i>错题本</button>
+        <button id="tabFav"><i class="fa-solid fa-star"></i>收藏</button>
+        <button id="tabKnowledge"><i class="fa-solid fa-lightbulb"></i>知识点速览</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon ghost" id="historyBtn" title="答题历史"><i class="fa-solid fa-clock-rotate-left"></i></button>
+        <button class="icon ghost" id="statsBtn" title="学习统计"><i class="fa-solid fa-chart-simple"></i></button>
+        <button class="icon ghost" id="exportBtn" title="导出记录"><i class="fa-solid fa-file-export"></i></button>
+        <button class="icon ghost" id="themeBtn" title="夜间模式"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon ghost" id="resetBtn" title="重置数据"><i class="fa-solid fa-rotate-left"></i></button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> 搜索与筛选</h3>
+          <div class="field">
+            <label for="searchInput">关键词</label>
+            <input id="searchInput" placeholder="搜索题干、解析、分类" />
+          </div>
+          <div class="field">
+            <label for="categoryFilter">分类</label>
+            <select id="categoryFilter"></select>
+          </div>
+          <div class="field">
+            <label for="stateFilter">状态</label>
+            <select id="stateFilter">
+              <option value="all">全部</option>
+              <option value="new">未做</option>
+              <option value="done">已做</option>
+              <option value="correct">正确</option>
+              <option value="wrong">错误</option>
+              <option value="favorite">收藏</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kindFilter">题型</label>
+            <select id="kindFilter">
+              <option value="all">全部题型</option>
+              <option value="choice">选择题</option>
+              <option value="short">简答题</option>
+              <option value="essay">论述题</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wrongCountFilter">错题次数</label>
+            <select id="wrongCountFilter">
+              <option value="all">全部错题</option>
+              <option value="1">至少错 1 次</option>
+              <option value="2">至少错 2 次</option>
+              <option value="3">高频错题（≥3 次）</option>
+            </select>
+          </div>
+        </section>
+        <section class="panel">
+          <h3><i class="fa-solid fa-layer-group"></i> 刷题模式</h3>
+          <div class="mode-grid">
+            <button data-mode="sequential" class="mode-btn active">顺序</button>
+            <button data-mode="random" class="mode-btn">随机</button>
+            <button data-mode="wrong" class="mode-btn">错题</button>
+            <button data-mode="favorite" class="mode-btn">收藏</button>
+          </div>
+          <button id="startBtn" class="primary" style="width:100%; margin-top:10px;"><i class="fa-solid fa-play"></i>开始练习</button>
+        </section>
+        <section class="panel">
+          <h3><i class="fa-solid fa-keyboard"></i> 快捷键</h3>
+          <div class="badge">← / → 切题</div>
+          <div class="badge">Enter 显示答案</div>
+          <div class="badge">1-4 选答案</div>
+        </section>
+      </aside>
+      <main class="main">
+        <div id="statsStrip" class="stats-grid"></div>
+        <section id="listView">
+          <div class="toolbar">
+            <div><strong id="listCount">0</strong> 道题</div>
+            <button class="ghost" id="collapseBtn"><i class="fa-solid fa-eye"></i>展开/折叠选项</button>
+          </div>
+          <div id="questionList" class="question-list"><div class="loading">正在加载题库...</div></div>
+        </section>
+        <section id="practiceView" style="display:none;">
+          <div class="quiz-wrap" id="quizWrap"></div>
+        </section>
+        <section id="knowledgeView" style="display:none;">
+          <div class="toolbar">
+            <div><strong id="knowledgeCount">0</strong> 个 3 分钟知识点</div>
+            <button class="ghost" onclick="showView('list')"><i class="fa-solid fa-arrow-left"></i>返回题目</button>
+          </div>
+          <div id="knowledgeList" class="knowledge-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal"></div>
+  </div>
+  <script>
+    const QUESTION_BANK = [
+  {
+    "id": 1,
+    "category": "康复医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于康复医学描述错误的是（ ）",
+    "options": [
+      "A. 功能障碍的预防、评定和治疗为主要任务",
+      "B. 改善躯体功能",
+      "C. 提高生活自理能力",
+      "D. 治愈疾病为目的",
+      "E. 改善生存质量"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "康复医学以功能障碍的预防、评定和治疗为核心，目标是改善功能、提高生活自理能力和生活质量，不是以“治愈原发疾病”为主要目的。",
+    "knowledgeIds": [
+      "kp-rehab-goal"
+    ]
+  },
+  {
+    "id": 2,
+    "category": "康复医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "康复医学的一级预防是（ ）",
+    "options": [
+      "A. 预防各类病、伤、残的发生，是最为有效的预防",
+      "B. 疾病发生后进行的康复介入",
+      "C. 早期康复介入，以预防功能障碍的发生",
+      "D. 对已发生的功能障碍进行积极康复",
+      "E. 通过康复训练，防止功能障碍加重"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "一级预防发生在疾病、损伤、残疾出现之前，重点是避免病伤残发生；二级预防强调早期发现和早期干预；三级预防强调减轻残疾和防止功能障碍加重。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-prevention"
+    ]
+  },
+  {
+    "id": 3,
+    "category": "康复医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列属于康复医学的对象的是（ ）",
+    "options": [
+      "A. 功能障碍者",
+      "B. 慢性病患者",
+      "C. 亚健康人群",
+      "D. 老年人",
+      "E. 以上都是"
+    ],
+    "answer": [
+      "E"
+    ],
+    "explanation": "康复医学服务对象覆盖功能障碍者、慢性病患者、老年人、亚健康人群及有功能受限风险的人群。",
+    "knowledgeIds": [
+      "kp-rehab-goal"
+    ]
+  },
+  {
+    "id": 4,
+    "category": "康复医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "康复治疗团队模式的核心特点是（ ）",
+    "options": [
+      "A. 由康复医师独自决策",
+      "B. 由治疗师独自决策",
+      "C. 各专业成员独立工作，互不干扰",
+      "D. 康复医生、治疗师、护士、患者及家属等多方协作",
+      "E. 主要依赖家属进行家庭康复"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "康复治疗强调多学科团队协作，康复医师、治疗师、护士、患者及家属共同参与评定、目标制定和治疗实施。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-assessment"
+    ]
+  },
+  {
+    "id": 5,
+    "category": "康复医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "康复治疗团队中的领队是（ ）",
+    "options": [
+      "A. 物理治疗师",
+      "B. 作业治疗师",
+      "C. 康复医师",
+      "D. 康复护士",
+      "E. 心理治疗师"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "康复医师负责医学诊断、康复处方、团队协调与总体治疗方向，是康复团队的领队。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-assessment"
+    ]
+  },
+  {
+    "id": 6,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "什么是康复？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "康复是综合应用医学、教育、职业、社会和工程等措施，使功能障碍者尽可能恢复或改善身体、心理、社会和职业功能，提高生活质量并回归家庭和社会的过程。",
+    "explanation": "参考答案：康复是综合应用医学、教育、职业、社会和工程等措施，使功能障碍者尽可能恢复或改善身体、心理、社会和职业功能，提高生活质量并回归家庭和社会的过程。；解析：关键词是“综合措施”“功能恢复或代偿”“提高生活质量”“回归社会”。",
+    "knowledgeIds": [
+      "kp-rehab-goal"
+    ]
+  },
+  {
+    "id": 7,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "康复服务的方式有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "常见包括机构康复、社区康复、家庭康复，以及急性期床旁康复、门诊康复和远程康复等形式。",
+    "explanation": "参考答案：常见包括机构康复、社区康复、家庭康复，以及急性期床旁康复、门诊康复和远程康复等形式。；解析：服务地点和组织形式不同，但共同目标都是连续、可及地改善功能。",
+    "knowledgeIds": [
+      "kp-rehab-goal"
+    ]
+  },
+  {
+    "id": 8,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "康复治疗的原则是什么？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "早期介入、全面评定、个体化目标、循序渐进、主动参与、综合治疗、团队协作、持续随访。",
+    "explanation": "参考答案：早期介入、全面评定、个体化目标、循序渐进、主动参与、综合治疗、团队协作、持续随访。；解析：康复不是单一训练，而是围绕患者功能问题进行动态评定和长期管理。",
+    "knowledgeIds": [
+      "kp-rehab-goal"
+    ]
+  },
+  {
+    "id": 9,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "康复评定的目的？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "明确功能障碍及原因，制定康复目标和治疗方案，判断预后，评价疗效，并根据结果调整治疗。",
+    "explanation": "参考答案：明确功能障碍及原因，制定康复目标和治疗方案，判断预后，评价疗效，并根据结果调整治疗。；解析：评定贯穿康复前、中、后，是制定和修正康复处方的依据。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-assessment"
+    ]
+  },
+  {
+    "id": 10,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "什么是三级预防？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "一级预防是预防病、伤、残发生；二级预防是疾病或损伤发生后早发现、早治疗、早康复，预防功能障碍；三级预防是对已发生功能障碍者进行康复，减少残疾影响，防止并发症和功能进一步下降。",
+    "explanation": "参考答案：一级预防是预防病、伤、残发生；二级预防是疾病或损伤发生后早发现、早治疗、早康复，预防功能障碍；三级预防是对已发生功能障碍者进行康复，减少残疾影响，防止并发症和功能进一步下降。；解析：一级防发生，二级防障碍，三级防残疾加重。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-prevention"
+    ]
+  },
+  {
+    "id": 11,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "结合所学专业，论述智能技术在康复工程中可以发挥哪些关键作用？ 答案要点：在康复评定方面，可通过可穿戴传感器、运动捕捉、肌电、压力平台和 AI 分析量化步态、平衡、肌力、关节活动度等；在康复治疗方面，可用于康复机器人、虚拟现实训练、智能反馈、个性化训练处方和远程康复；在辅助器具方面，可用于智能假肢、外骨骼、助行器、环境控制和无障碍交互。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "答题时围绕“评定更客观、治疗更个体化、辅助器具更贴近日常生活”展开即可。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-assessment",
+      "kp-rehab-smart"
+    ]
+  },
+  {
+    "id": 12,
+    "category": "康复医学主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "衡量一款智能康复设备是否“成功”的标准是什么？ 答案要点：不能只看步态、肌力等生物力学指标是否接近正常，还应重视安全性、可及性、依从性、心理满足感、社会参与和生活质量。康复的终极目标是提高功能和生活质量，因此客观功能改善与主观获益都重要。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "康复设备的价值在于帮助患者更好生活，而不是单纯追求实验室指标。",
+    "knowledgeIds": [
+      "kp-rehab-goal",
+      "kp-rehab-smart"
+    ]
+  },
+  {
+    "id": 13,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "传染病流行三环节？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "传染源、传播途径、易感人群。",
+    "explanation": "参考答案：传染源、传播途径、易感人群。；解析：控制传染病也对应这三环节：控制传染源、切断传播途径、保护易感人群。",
+    "knowledgeIds": [
+      "kp-infect-chain"
+    ]
+  },
+  {
+    "id": 14,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "传染病基本特征及预防？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "基本特征包括有病原体、传染性、流行病学特征、感染后免疫。预防包括管理传染源、切断传播途径、保护易感人群。",
+    "explanation": "参考答案：基本特征包括有病原体、传染性、流行病学特征、感染后免疫。预防包括管理传染源、切断传播途径、保护易感人群。；解析：传染病与普通疾病的关键区别是病原体及在人群中传播。",
+    "knowledgeIds": [
+      "kp-infect-chain",
+      "kp-infect-features"
+    ]
+  },
+  {
+    "id": 15,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "传染病分类及直报时间？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "我国法定传染病分甲、乙、丙三类。甲类及按甲类管理的传染病需尽快报告，通常城镇 2 小时内、农村 2 小时内网络直报；乙、丙类一般 24 小时内报告。",
+    "explanation": "参考答案：我国法定传染病分甲、乙、丙三类。甲类及按甲类管理的传染病需尽快报告，通常城镇 2 小时内、农村 2 小时内网络直报；乙、丙类一般 24 小时内报告。；解析：考试常考“甲类及按甲类管理要快报”，具体以现行传染病报告规范为准。",
+    "knowledgeIds": [
+      "kp-infect-features"
+    ]
+  },
+  {
+    "id": 16,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "艾滋病传播途径？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "性传播、血液传播、母婴传播。",
+    "explanation": "参考答案：性传播、血液传播、母婴传播。；解析：日常接触、握手、共同进餐通常不会传播 HIV。",
+    "knowledgeIds": [
+      "kp-infect-chain",
+      "kp-infect-aids-hepatitis"
+    ]
+  },
+  {
+    "id": 17,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "艾滋病的临床分期？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "急性 HIV 感染期、无症状期、艾滋病期。",
+    "explanation": "参考答案：急性 HIV 感染期、无症状期、艾滋病期。；解析：艾滋病期常出现机会性感染、恶性肿瘤或 CD4+T 细胞明显下降。",
+    "knowledgeIds": [
+      "kp-infect-aids-hepatitis"
+    ]
+  },
+  {
+    "id": 18,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "病毒性肝炎传播途径？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "甲肝和戊肝主要经粪-口途径传播；乙肝、丙肝、丁肝主要经血液、性接触和母婴传播。",
+    "explanation": "参考答案：甲肝和戊肝主要经粪-口途径传播；乙肝、丙肝、丁肝主要经血液、性接触和母婴传播。；解析：甲戊偏“消化道传播”，乙丙丁偏“血液体液传播”。",
+    "knowledgeIds": [
+      "kp-infect-chain",
+      "kp-infect-aids-hepatitis"
+    ]
+  },
+  {
+    "id": 19,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "病毒性肝炎的临床分型？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "急性肝炎、慢性肝炎、重型肝炎、淤胆型肝炎、肝炎肝硬化等。",
+    "explanation": "参考答案：急性肝炎、慢性肝炎、重型肝炎、淤胆型肝炎、肝炎肝硬化等。；解析：分型依据病程、严重程度和临床表现。",
+    "knowledgeIds": [
+      "kp-infect-aids-hepatitis"
+    ]
+  },
+  {
+    "id": 20,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "流行性脑脊髓膜炎普通型的临床分期？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "上呼吸道感染期、败血症期、脑膜炎期、恢复期。",
+    "explanation": "参考答案：上呼吸道感染期、败血症期、脑膜炎期、恢复期。；解析：流脑典型表现为发热、头痛、呕吐、皮肤黏膜瘀点瘀斑和脑膜刺激征。",
+    "knowledgeIds": [
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 21,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "典型流行性乙型脑炎的临床分期？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "初期、极期、恢复期、后遗症期。",
+    "explanation": "参考答案：初期、极期、恢复期、后遗症期。；解析：乙脑以高热、意识障碍、惊厥、呼吸衰竭等中枢神经系统表现为主。",
+    "knowledgeIds": [
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 22,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性细菌性痢疾普通型的临床表现？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "发热、腹痛、腹泻、里急后重，排黏液脓血便，左下腹压痛。",
+    "explanation": "参考答案：发热、腹痛、腹泻、里急后重，排黏液脓血便，左下腹压痛。；解析：病变主要累及结肠，尤其乙状结肠和直肠。",
+    "knowledgeIds": [
+      "kp-infect-chain"
+    ]
+  },
+  {
+    "id": 23,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "典型霍乱的临床分期？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "泻吐期、脱水期、恢复期。",
+    "explanation": "参考答案：泻吐期、脱水期、恢复期。；解析：霍乱典型为大量“米泔水样便”，可迅速导致严重脱水和循环衰竭。",
+    "knowledgeIds": [
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 24,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "典型伤寒的临床分期及极期临床表现？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "分初期、极期、缓解期、恢复期。极期表现为持续高热、相对缓脉、表情淡漠、肝脾肿大、玫瑰疹、腹胀、便秘或腹泻等。",
+    "explanation": "参考答案：分初期、极期、缓解期、恢复期。极期表现为持续高热、相对缓脉、表情淡漠、肝脾肿大、玫瑰疹、腹胀、便秘或腹泻等。；解析：伤寒可并发肠出血、肠穿孔，其中肠穿孔最严重。",
+    "knowledgeIds": [
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 25,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "如何利用大数据和 AI，结合气象数据、人口流动数据，预测流脑或乙脑等传染病暴发？ 答案要点：整合病例报告、气温湿度、降雨、蚊媒密度、人口流动、疫苗接种率和医疗搜索数据，建立时空预测模型；用机器学习识别异常聚集和风险区域，输出预警等级并指导疫苗、灭蚊和医疗资源配置。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "流脑与人群聚集有关，乙脑与蚊媒和季节有关，AI 的价值在于多源数据融合和提前预警。",
+    "knowledgeIds": [
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 26,
+    "category": "传染性疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "能否设计一种微流控芯片，像 U 盘一样插入手机，快速检测 HIV 病毒载量或区分流脑和乙脑？ 答案要点：理论上可行。芯片可集成样本处理、核酸扩增或免疫检测、荧光/电化学读数，手机负责供电、图像采集、结果分析和联网报告；难点在灵敏度、特异性、样本前处理、污染控制、质控和临床验证。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "这是典型医工结合问题，关键不只是“能测”，还要稳定、便携、低成本并符合临床监管要求。",
+    "knowledgeIds": [
+      "kp-infect-aids-hepatitis",
+      "kp-infect-stages"
+    ]
+  },
+  {
+    "id": 27,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "良性前列腺增生（BPH）最典型的早期症状是：",
+    "options": [
+      "A. 血尿",
+      "B. 进行性排尿困难",
+      "C. 尿频、夜尿次数增多",
+      "D. 尿失禁"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "BPH 早期常见储尿期症状，尤其尿频和夜尿增多；进行性排尿困难也常见，但更偏典型排尿期表现。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom",
+      "kp-bph-mechanism"
+    ]
+  },
+  {
+    "id": 28,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "前列腺增生最主要的发病危险因素是：",
+    "options": [
+      "A. 吸烟饮酒",
+      "B. 高龄及有功能的睾丸",
+      "C. 泌尿系感染",
+      "D. 肥胖"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "BPH 的发生与年龄增长和雄激素环境密切相关。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom"
+    ]
+  },
+  {
+    "id": 29,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "BPH 患者进行性排尿困难的主要机制是：",
+    "options": [
+      "A. 膀胱逼尿肌痉挛",
+      "B. 前列腺机械性压迫尿道",
+      "C. 尿道结石梗阻",
+      "D. 神经源性膀胱"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "增生前列腺导致膀胱出口梗阻，是排尿困难的重要基础。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom",
+      "kp-bph-mechanism"
+    ]
+  },
+  {
+    "id": 30,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪项是前列腺增生最常见的并发症？",
+    "options": [
+      "A. 前列腺癌",
+      "B. 急性尿潴留",
+      "C. 肾结核",
+      "D. 膀胱破裂"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "BPH 可导致下尿路梗阻，急性尿潴留是常见并发症之一。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom"
+    ]
+  },
+  {
+    "id": 31,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "诊断前列腺增生首选、最简单的影像学检查是：",
+    "options": [
+      "A. CT",
+      "B. 泌尿系造影",
+      "C. 泌尿系 B 超",
+      "D. MRI"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "泌尿系超声可评估前列腺大小、残余尿量及上尿路情况，简便常用。",
+    "knowledgeIds": [
+      "kp-bph-mechanism"
+    ]
+  },
+  {
+    "id": 32,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "国际前列腺症状评分（IPSS）主要用于评估：",
+    "options": [
+      "A. 前列腺体积大小",
+      "B. 下尿路症状（LUTS）严重程度",
+      "C. 是否合并感染",
+      "D. 是否癌变"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "IPSS 是量化下尿路症状严重程度的问卷工具。",
+    "knowledgeIds": [
+      "kp-bph-mechanism"
+    ]
+  },
+  {
+    "id": 33,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "治疗前列腺增生的 α-受体阻滞剂（如坦索罗辛）主要作用是：",
+    "options": [
+      "A. 缩小前列腺体积",
+      "B. 松弛膀胱颈及前列腺平滑肌，改善排尿",
+      "C. 抗感染",
+      "D. 止血"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "α-受体阻滞剂主要改善动态梗阻，起效相对较快。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom"
+    ]
+  },
+  {
+    "id": 34,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "5α-还原酶抑制剂（如非那雄胺）的作用特点是：",
+    "options": [
+      "A. 快速缓解尿频",
+      "B. 长期使用可缩小前列腺体积",
+      "C. 用药 1-2 天即可见效",
+      "D. 仅用于急性尿潴留"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "5α-还原酶抑制剂通过影响雄激素代谢缩小腺体，通常需要较长疗程。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom"
+    ]
+  },
+  {
+    "id": 35,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "前列腺增生患者出现急性尿潴留时，首选处理是：",
+    "options": [
+      "A. 口服药物",
+      "B. 热敷下腹部",
+      "C. 导尿或膀胱穿刺造瘘解除梗阻",
+      "D. 等待自行缓解"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "急性尿潴留需尽快解除尿潴留，保护膀胱和上尿路功能。",
+    "knowledgeIds": [
+      "kp-bph-risk-symptom"
+    ]
+  },
+  {
+    "id": 36,
+    "category": "前列腺增生症主题补充复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "前列腺增生患者健康宣教错误的是：",
+    "options": [
+      "A. 避免久坐、受凉",
+      "B. 少饮酒、少辛辣",
+      "C. 出现排尿困难可长期憋尿",
+      "D. 定期复查 PSA 与超声"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "长期憋尿可能加重排尿困难和尿潴留风险。",
+    "knowledgeIds": [
+      "kp-bph-mechanism"
+    ]
+  },
+  {
+    "id": 37,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "类风湿关节炎的基本病理改变？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "滑膜炎和血管翳形成，进而侵蚀软骨和骨，导致关节破坏、畸形和功能障碍。",
+    "explanation": "参考答案：滑膜炎和血管翳形成，进而侵蚀软骨和骨，导致关节破坏、畸形和功能障碍。；解析：RA 的核心病变在滑膜，血管翳是破坏关节结构的重要基础。",
+    "knowledgeIds": [
+      "kp-ra-pathology"
+    ]
+  },
+  {
+    "id": 38,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "系统性红斑狼疮的常见皮疹？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "蝶形红斑、盘状红斑、光敏性皮疹、口腔溃疡、网状青斑、紫癜、脱发等。",
+    "explanation": "参考答案：蝶形红斑、盘状红斑、光敏性皮疹、口腔溃疡、网状青斑、紫癜、脱发等。；解析：蝶形红斑和光敏感是 SLE 经典皮肤表现。",
+    "knowledgeIds": [
+      "kp-sle"
+    ]
+  },
+  {
+    "id": 39,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "哪些指标与狼疮病情活动性有关？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "抗 dsDNA 抗体升高、补体 C3/C4 降低、尿蛋白/血尿加重、血沉升高、发热及皮疹、关节炎、浆膜炎等活动表现。",
+    "explanation": "参考答案：抗 dsDNA 抗体升高、补体 C3/C4 降低、尿蛋白/血尿加重、血沉升高、发热及皮疹、关节炎、浆膜炎等活动表现。；解析：抗 dsDNA 和补体变化常用于判断 SLE 活动，尤其是狼疮肾炎风险。",
+    "knowledgeIds": [
+      "kp-sle"
+    ]
+  },
+  {
+    "id": 40,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "类风湿关节炎常见畸形？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "尺侧偏斜、天鹅颈畸形、纽扣花畸形、掌指关节半脱位、锤状指等。",
+    "explanation": "参考答案：尺侧偏斜、天鹅颈畸形、纽扣花畸形、掌指关节半脱位、锤状指等。；解析：长期滑膜炎破坏关节及周围结构，形成典型手部畸形。",
+    "knowledgeIds": [
+      "kp-ra-pathology"
+    ]
+  },
+  {
+    "id": 41,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "治疗类风湿关节炎的药物分哪几大类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "非甾体抗炎药、糖皮质激素、传统合成 DMARDs、生物制剂 DMARDs、靶向合成 DMARDs。",
+    "explanation": "参考答案：非甾体抗炎药、糖皮质激素、传统合成 DMARDs、生物制剂 DMARDs、靶向合成 DMARDs。；解析：NSAIDs 和激素主要缓解炎症，DMARDs 才是控制病情进展的核心。",
+    "knowledgeIds": [
+      "kp-ra-drug"
+    ]
+  },
+  {
+    "id": 42,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "类风湿关节炎的功能障碍分级？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "I 级能完成日常活动；II 级能自理和工作但活动受限；III 级能自理但不能完成工作或娱乐活动；IV 级生活自理明显受限或不能自理。",
+    "explanation": "参考答案：I 级能完成日常活动；II 级能自理和工作但活动受限；III 级能自理但不能完成工作或娱乐活动；IV 级生活自理明显受限或不能自理。；解析：分级反映关节功能受损程度。",
+    "knowledgeIds": [
+      "kp-ra-pathology"
+    ]
+  },
+  {
+    "id": 43,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "哪一种药物被称为类风湿关节炎治疗的基石和锚定药？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "甲氨蝶呤。",
+    "explanation": "参考答案：甲氨蝶呤。；解析：甲氨蝶呤是 RA 首选传统合成 DMARD，也是联合治疗基础药物。",
+    "knowledgeIds": [
+      "kp-ra-pathology",
+      "kp-ra-drug"
+    ]
+  },
+  {
+    "id": 44,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "狼疮治疗常用的免疫抑制剂有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "羟氯喹、糖皮质激素、环磷酰胺、吗替麦考酚酯、硫唑嘌呤、环孢素、他克莫司、甲氨蝶呤、贝利尤单抗等。",
+    "explanation": "参考答案：羟氯喹、糖皮质激素、环磷酰胺、吗替麦考酚酯、硫唑嘌呤、环孢素、他克莫司、甲氨蝶呤、贝利尤单抗等。；解析：具体用药取决于病情活动度和受累器官，狼疮肾炎常用环磷酰胺或吗替麦考酚酯。",
+    "knowledgeIds": [
+      "kp-ra-drug",
+      "kp-sle"
+    ]
+  },
+  {
+    "id": 45,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "系统性红斑狼疮常出现哪些自身抗体？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "ANA、抗 dsDNA、抗 Sm、抗 SSA/Ro、抗 SSB/La、抗磷脂抗体、抗核糖体 P 蛋白抗体等。",
+    "explanation": "参考答案：ANA、抗 dsDNA、抗 Sm、抗 SSA/Ro、抗 SSB/La、抗磷脂抗体、抗核糖体 P 蛋白抗体等。；解析：ANA 敏感性高，抗 dsDNA 和抗 Sm 特异性较高。",
+    "knowledgeIds": [
+      "kp-sle"
+    ]
+  },
+  {
+    "id": 46,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "2009 年类风湿关节炎诊断/分类标准？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "常用 2010 ACR/EULAR RA 分类标准，从受累关节数、血清学指标（RF/抗 CCP）、急性期反应物（CRP/ESR）、症状持续时间四方面评分，总分 ≥6 分可分类为 RA。",
+    "explanation": "参考答案：常用 2010 ACR/EULAR RA 分类标准，从受累关节数、血清学指标（RF/抗 CCP）、急性期反应物（CRP/ESR）、症状持续时间四方面评分，总分 ≥6 分可分类为 RA。；解析：题目写 2009 年，多数课程实际指向 ACR/EULAR 新分类标准草案及后续 2010 标准，答评分维度最稳。",
+    "knowledgeIds": [
+      "kp-ra-pathology"
+    ]
+  },
+  {
+    "id": 47,
+    "category": "风湿免疫病主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试述系统性红斑狼疮的 1997 年 ACR 分类标准。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "11 项包括蝶形红斑、盘状红斑、光敏感、口腔溃疡、关节炎、浆膜炎、肾脏病变、神经系统病变、血液系统异常、免疫学异常、ANA 阳性；符合 4 项或以上支持 SLE 分类。",
+    "explanation": "参考答案：11 项包括蝶形红斑、盘状红斑、光敏感、口腔溃疡、关节炎、浆膜炎、肾脏病变、神经系统病变、血液系统异常、免疫学异常、ANA 阳性；符合 4 项或以上支持 SLE 分类。；解析：该标准用于分类研究，临床诊断还需结合病史、体征和实验室检查。",
+    "knowledgeIds": [
+      "kp-sle"
+    ]
+  },
+  {
+    "id": 48,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "脑血管病的主要分类。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "缺血性脑血管病和出血性脑血管病。前者包括脑梗死、短暂性脑缺血发作等；后者包括脑出血、蛛网膜下腔出血等。",
+    "explanation": "参考答案：缺血性脑血管病和出血性脑血管病。前者包括脑梗死、短暂性脑缺血发作等；后者包括脑出血、蛛网膜下腔出血等。；解析：按血管事件性质分为“堵”和“破”。",
+    "knowledgeIds": [
+      "kp-neuro-stroke"
+    ]
+  },
+  {
+    "id": 49,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "脑血管病可干预危险因素有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "高血压、糖尿病、血脂异常、吸烟、饮酒、肥胖、房颤、缺乏运动、不合理饮食、睡眠呼吸暂停等。",
+    "explanation": "参考答案：高血压、糖尿病、血脂异常、吸烟、饮酒、肥胖、房颤、缺乏运动、不合理饮食、睡眠呼吸暂停等。；解析：控制危险因素是卒中一级和二级预防的核心。",
+    "knowledgeIds": [
+      "kp-neuro-stroke"
+    ]
+  },
+  {
+    "id": 50,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "脑出血最常见的部位是？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "基底节区，尤其壳核。",
+    "explanation": "参考答案：基底节区，尤其壳核。；解析：高血压性脑出血最常累及豆纹动脉供血区域。",
+    "knowledgeIds": [
+      "kp-neuro-stroke"
+    ]
+  },
+  {
+    "id": 51,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "什么是“三偏”？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "偏瘫、偏身感觉障碍、同向偏盲。",
+    "explanation": "参考答案：偏瘫、偏身感觉障碍、同向偏盲。；解析：常见于内囊等部位病变。",
+    "knowledgeIds": [
+      "kp-neuro-stroke"
+    ]
+  },
+  {
+    "id": 52,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "缺血性脑血管病的血管再通治疗包括哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "静脉溶栓、动脉溶栓、机械取栓、血管成形/支架等。",
+    "explanation": "参考答案：静脉溶栓、动脉溶栓、机械取栓、血管成形/支架等。；解析：急性缺血性卒中治疗强调时间窗和适应证。",
+    "knowledgeIds": [
+      "kp-neuro-stroke",
+      "kp-neuro-recanal"
+    ]
+  },
+  {
+    "id": 53,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "癫痫发作的分类。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "局灶性发作、全面性发作、起始不明发作；也可按是否运动性、是否意识障碍进一步分类。",
+    "explanation": "参考答案：局灶性发作、全面性发作、起始不明发作；也可按是否运动性、是否意识障碍进一步分类。；解析：分类有助于定位病灶和选择抗癫痫药。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 54,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "帕金森病的运动症状包括什么？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "静止性震颤、运动迟缓、肌强直、姿势步态障碍。",
+    "explanation": "参考答案：静止性震颤、运动迟缓、肌强直、姿势步态障碍。；解析：运动迟缓是诊断帕金森综合征的核心表现之一。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 55,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "目前帕金森病最常用、最经典的手术治疗方法是？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "脑深部电刺激术（DBS）。",
+    "explanation": "参考答案：脑深部电刺激术（DBS）。；解析：DBS 常用于药物疗效波动或异动症明显的患者。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 56,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "阿尔茨海默病病理表现中，神经原纤维缠结的主要成分是什么？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "异常磷酸化 Tau 蛋白。",
+    "explanation": "参考答案：异常磷酸化 Tau 蛋白。；解析：AD 典型病理包括 β 淀粉样蛋白斑块和 Tau 相关神经原纤维缠结。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 57,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "阿尔茨海默病的主要临床表现？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "进行性记忆障碍、认知功能下降、语言和执行功能障碍、人格行为改变，晚期生活能力下降。",
+    "explanation": "参考答案：进行性记忆障碍、认知功能下降、语言和执行功能障碍、人格行为改变，晚期生活能力下降。；解析：早期常以近记忆减退最突出。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 58,
+    "category": "神经系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "抑郁症的核心症状包括什么？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "情绪低落、兴趣或愉快感减退、精力下降或疲乏。",
+    "explanation": "参考答案：情绪低落、兴趣或愉快感减退、精力下降或疲乏。；解析：诊断还需结合睡眠、食欲、自责、自杀观念等伴随症状及持续时间。",
+    "knowledgeIds": [
+      "kp-neuro-degenerative"
+    ]
+  },
+  {
+    "id": 59,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "single",
+    "kind": "choice",
+    "question": "慢性阻塞性肺疾病（COPD）的诊断依据，下列哪项最符合？",
+    "options": [
+      "A. 存在慢性咳嗽、咳痰症状即可诊断",
+      "B. 胸部 X 线片示肺气肿征象是确诊的必要条件",
+      "C. 吸入支气管舒张剂后 FEV1/FVC < 70% 是诊断的金标准",
+      "D. 支气管舒张试验阳性可排除 COPD",
+      "E. 肺总量降低是 COPD 的特征性改变"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "COPD 的关键是持续气流受限，肺功能检查中支气管舒张剂后 FEV1/FVC < 70% 支持诊断。",
+    "knowledgeIds": [
+      "kp-copd-diagnosis"
+    ]
+  },
+  {
+    "id": 60,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "single",
+    "kind": "choice",
+    "question": "COPD 急性加重期治疗，下列哪项说法不符合？",
+    "options": [
+      "A. 支气管舒张剂缓解症状",
+      "B. 脓痰增多且呼吸困难加重者应经验性使用抗生素",
+      "C. 全身糖皮质激素可用泼尼松 30-40 mg/d，5-7 天",
+      "D. 外科手术",
+      "E. 氧疗目标血氧饱和度 88%-92%"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "急性加重期以支气管舒张剂、控制感染、短程激素、氧疗和必要时通气支持为主，外科手术不是常规急性期治疗。",
+    "knowledgeIds": [
+      "kp-copd-diagnosis",
+      "kp-copd-treatment"
+    ]
+  },
+  {
+    "id": 61,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "慢阻肺鉴别诊断？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "需与支气管哮喘、支气管扩张、肺结核、心力衰竭、弥漫性泛细支气管炎、闭塞性细支气管炎等鉴别。",
+    "explanation": "参考答案：需与支气管哮喘、支气管扩张、肺结核、心力衰竭、弥漫性泛细支气管炎、闭塞性细支气管炎等鉴别。；解析：哮喘多为可逆性气流受限，支扩常有大量脓痰和影像学支气管扩张，心衰可有心源性呼吸困难。",
+    "knowledgeIds": [
+      "kp-copd-diagnosis"
+    ]
+  },
+  {
+    "id": 62,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "慢阻肺的并发症？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "慢性呼吸衰竭、自发性气胸、慢性肺源性心脏病、肺动脉高压、肺部感染等。",
+    "explanation": "参考答案：慢性呼吸衰竭、自发性气胸、慢性肺源性心脏病、肺动脉高压、肺部感染等。；解析：长期气流受限和缺氧可导致肺血管改变及右心负荷增加。",
+    "knowledgeIds": [
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 63,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "慢阻肺家庭氧疗的指征？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "稳定期 PaO2 ≤55 mmHg 或 SaO2 ≤88%；或 PaO2 55-60 mmHg 伴肺动脉高压、右心衰竭或红细胞增多症等。",
+    "explanation": "参考答案：稳定期 PaO2 ≤55 mmHg 或 SaO2 ≤88%；或 PaO2 55-60 mmHg 伴肺动脉高压、右心衰竭或红细胞增多症等。；解析：长期家庭氧疗通常建议每天吸氧 15 小时以上，以改善低氧和预后。",
+    "knowledgeIds": [
+      "kp-copd-treatment",
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 64,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "single",
+    "kind": "choice",
+    "question": "呼吸衰竭的治疗措施哪项是错误的？",
+    "options": [
+      "A. 给氧和改善通气",
+      "B. 控制感染",
+      "C. 纠正酸碱平衡失调",
+      "D. 气道不通畅时立即给呼吸兴奋剂",
+      "E. 控制心力衰竭"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "气道不通畅时首先应开放气道、清除分泌物和改善通气，不能先用呼吸兴奋剂。",
+    "knowledgeIds": [
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 65,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "single",
+    "kind": "choice",
+    "question": "Ⅱ型呼吸衰竭血气分析诊断标准是：",
+    "options": [
+      "A. PaCO2 >50 mmHg，PaO2 <60 mmHg",
+      "B. PaCO2 >60 mmHg，PaO2 <50 mmHg",
+      "C. PaCO2 >55 mmHg，PaO2 <50 mmHg",
+      "D. PaCO2 >60 mmHg，PaO2 <60 mmHg",
+      "E. PaCO2 >55 mmHg，PaO2 <55 mmHg"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Ⅱ型呼吸衰竭为低氧血症合并高碳酸血症，常用标准是 PaO2 <60 mmHg 且 PaCO2 >50 mmHg。",
+    "knowledgeIds": [
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 66,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "呼吸衰竭依据动脉血气如何分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "Ⅰ型呼吸衰竭为 PaO2 <60 mmHg，PaCO2 正常或降低；Ⅱ型呼吸衰竭为 PaO2 <60 mmHg 且 PaCO2 >50 mmHg。",
+    "explanation": "参考答案：Ⅰ型呼吸衰竭为 PaO2 <60 mmHg，PaCO2 正常或降低；Ⅱ型呼吸衰竭为 PaO2 <60 mmHg 且 PaCO2 >50 mmHg。；解析：Ⅰ型重在氧合障碍，Ⅱ型同时有通气不足。",
+    "knowledgeIds": [
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 67,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "呼吸衰竭诊断标准？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "海平面、静息、呼吸空气条件下 PaO2 <60 mmHg，伴或不伴 PaCO2 >50 mmHg，并排除心内解剖分流等因素。",
+    "explanation": "参考答案：海平面、静息、呼吸空气条件下 PaO2 <60 mmHg，伴或不伴 PaCO2 >50 mmHg，并排除心内解剖分流等因素。；解析：动脉血气分析是诊断核心。",
+    "knowledgeIds": [
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 68,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性呼吸衰竭治疗原则？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "保持气道通畅，氧疗，改善通气，治疗原发病，控制感染，纠正酸碱和电解质紊乱，必要时机械通气和器官支持。",
+    "explanation": "参考答案：保持气道通畅，氧疗，改善通气，治疗原发病，控制感染，纠正酸碱和电解质紊乱，必要时机械通气和器官支持。；解析：急性呼衰处理要同时解决“氧合、通气、病因”。",
+    "knowledgeIds": [
+      "kp-copd-treatment",
+      "kp-resp-failure"
+    ]
+  },
+  {
+    "id": 69,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "single",
+    "kind": "choice",
+    "question": "属于重度睡眠呼吸暂停综合征的诊断是：",
+    "options": [
+      "A. AHI >30 次/小时，最低 SaO2 <80%",
+      "B. AHI >20 次/小时，最低 SaO2 <80%",
+      "C. AHI >15 次/小时，最低 SaO2 <85%",
+      "D. AHI >5 次/小时，最低 SaO2 <85%",
+      "E. AHI >15 次/小时，最低 SaO2 <70%"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "AHI ≥30 次/小时通常为重度睡眠呼吸暂停，低氧程度可辅助判断严重程度。",
+    "knowledgeIds": [
+      "kp-osa"
+    ]
+  },
+  {
+    "id": 70,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "什么是睡眠呼吸暂停低通气指数？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "AHI 是每小时睡眠中呼吸暂停和低通气发生次数的总和。",
+    "explanation": "参考答案：AHI 是每小时睡眠中呼吸暂停和低通气发生次数的总和。；解析：AHI 是诊断和分级 OSA 的核心指标。",
+    "knowledgeIds": [
+      "kp-osa"
+    ]
+  },
+  {
+    "id": 71,
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "type": "subjective",
+    "kind": "short",
+    "question": "阻塞性睡眠呼吸暂停诊断标准？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "有打鼾、白天嗜睡、憋醒等症状，睡眠监测提示 AHI ≥5 次/小时；或即使症状不典型，AHI ≥15 次/小时也支持诊断。",
+    "explanation": "参考答案：有打鼾、白天嗜睡、憋醒等症状，睡眠监测提示 AHI ≥5 次/小时；或即使症状不典型，AHI ≥15 次/小时也支持诊断。；解析：多导睡眠监测是诊断 OSA 的重要依据。",
+    "knowledgeIds": [
+      "kp-osa"
+    ]
+  },
+  {
+    "id": 72,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "急性肾小球肾炎临床表现不包括下面哪项？",
+    "options": [
+      "A. 血尿",
+      "B. 水肿",
+      "C. 贫血",
+      "D. 少尿",
+      "E. 高血压"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "急性肾小球肾炎典型表现为血尿、水肿、高血压，可有少尿；贫血不是典型急性表现。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 73,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "慢性肾小球肾炎的基本临床表现是：",
+    "options": [
+      "A. 蛋白尿、血尿、高血压、水肿",
+      "B. 蛋白尿、低蛋白血症、水肿、高脂血症",
+      "C. 尿频、尿急、尿痛",
+      "D. 少尿、无尿、肾功能急剧恶化",
+      "E. 发热、腰痛、脓尿"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "慢性肾小球肾炎以蛋白尿、血尿、高血压、水肿为基本表现，可逐渐进展至慢性肾衰竭。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 74,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "急性肾损伤不会出现下列哪项临床表现？",
+    "options": [
+      "A. 消化道出血",
+      "B. 呼吸困难",
+      "C. 尿毒症脑病",
+      "D. 肾性骨病",
+      "E. 心力衰竭"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "急性肾损伤可出现少尿、氮质血症、电解质紊乱、容量负荷过重、心衰、肺水肿、尿毒症脑病等；肾性骨病多见于慢性肾衰竭长期钙磷代谢紊乱。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 75,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "慢性肾衰竭什么时候开始肾脏替代治疗？",
+    "options": [
+      "A. GFR 小于 10 ml/min 并有明显尿毒症表现",
+      "B. GFR 小于 15 ml/min 并有明显尿毒症表现",
+      "C. GFR 小于 20 ml/min 并有明显尿毒症表现",
+      "D. GFR 小于 25 ml/min 并有明显尿毒症表现",
+      "E. GFR 小于 30 ml/min 并有明显尿毒症表现"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "终末期肾病通常在 GFR 明显降低并出现尿毒症症状、容量或电解质等难以控制时启动肾脏替代治疗。",
+    "knowledgeIds": [
+      "kp-renal-aki"
+    ]
+  },
+  {
+    "id": 76,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "慢性肾衰竭的临床表现哪项描述不正确？",
+    "options": [
+      "A. 恶心、呕吐、食欲不振",
+      "B. 消化道出血",
+      "C. 高钙、低磷血症",
+      "D. 尿毒症心肌病",
+      "E. 尿毒症脑病"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "慢性肾衰竭常见低钙、高磷和继发性甲状旁腺功能亢进，而不是高钙、低磷。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 77,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "肾病综合征诊断标准。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "大量蛋白尿、低白蛋白血症、水肿、高脂血症，其中大量蛋白尿和低白蛋白血症是诊断必需条件。",
+    "explanation": "参考答案：大量蛋白尿、低白蛋白血症、水肿、高脂血症，其中大量蛋白尿和低白蛋白血症是诊断必需条件。；解析：常用大量蛋白尿标准为尿蛋白 >3.5 g/d。",
+    "knowledgeIds": [
+      "kp-renal-nephritis",
+      "kp-renal-nephrotic"
+    ]
+  },
+  {
+    "id": 78,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性肾损伤病因分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "肾前性、肾性、肾后性。",
+    "explanation": "参考答案：肾前性、肾性、肾后性。；解析：肾前性多为灌注不足，肾性为肾实质损伤，肾后性为尿路梗阻。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 79,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "肾脏替代治疗有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "血液透析、腹膜透析、连续性肾脏替代治疗（CRRT）、肾移植。",
+    "explanation": "参考答案：血液透析、腹膜透析、连续性肾脏替代治疗（CRRT）、肾移植。；解析：急危重症常用 CRRT，终末期肾病可选择透析或移植。",
+    "knowledgeIds": [
+      "kp-renal-aki"
+    ]
+  },
+  {
+    "id": 80,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性肾小球肾炎诊断。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "多有链球菌感染后 1-3 周出现血尿、蛋白尿、水肿、高血压、少尿，伴补体 C3 降低、抗链球菌抗体升高等。",
+    "explanation": "参考答案：多有链球菌感染后 1-3 周出现血尿、蛋白尿、水肿、高血压、少尿，伴补体 C3 降低、抗链球菌抗体升高等。；解析：感染后急性起病和肾炎综合征表现是关键。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 81,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性肾损伤急诊透析指征。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "难治性高钾血症、严重代谢性酸中毒、容量负荷过重或肺水肿、尿毒症并发症、严重中毒或药物可透析清除。",
+    "explanation": "参考答案：难治性高钾血症、严重代谢性酸中毒、容量负荷过重或肺水肿、尿毒症并发症、严重中毒或药物可透析清除。；解析：可记为 AEIOU：酸中毒、电解质异常、中毒、容量过多、尿毒症。",
+    "knowledgeIds": [
+      "kp-renal-aki"
+    ]
+  },
+  {
+    "id": 82,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "肾病综合征激素使用原则。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "足量、足疗程、缓慢减量、长期维持，并根据疗效和不良反应调整；治疗中注意感染、血糖、血压、骨质疏松等并发症。",
+    "explanation": "参考答案：足量、足疗程、缓慢减量、长期维持，并根据疗效和不良反应调整；治疗中注意感染、血糖、血压、骨质疏松等并发症。；解析：激素减量过快易复发，需规范疗程和随访。",
+    "knowledgeIds": [
+      "kp-renal-nephrotic"
+    ]
+  },
+  {
+    "id": 83,
+    "category": "泌尿肾脏疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "慢性肾衰竭临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "水电解质和酸碱紊乱，消化道症状，贫血和出血倾向，高血压和心衰，肾性骨病，神经肌肉症状，皮肤瘙痒，内分泌及免疫功能异常等。",
+    "explanation": "参考答案：水电解质和酸碱紊乱，消化道症状，贫血和出血倾向，高血压和心衰，肾性骨病，神经肌肉症状，皮肤瘙痒，内分泌及免疫功能异常等。；解析：慢性肾衰是全身性代谢毒素蓄积和内环境紊乱综合征。",
+    "knowledgeIds": [
+      "kp-renal-nephritis"
+    ]
+  },
+  {
+    "id": 84,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "缺铁性贫血最常见临床表现：",
+    "options": [
+      "A. 面白、乏力",
+      "B. 恶心、呕吐",
+      "C. 口角炎",
+      "D. 腹痛、黑便"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "贫血共同表现为皮肤黏膜苍白、乏力、头晕、心悸气短等；口角炎可见于缺铁，但不是最常见主诉。",
+    "knowledgeIds": [
+      "kp-hema-ida",
+      "kp-hema-anemia"
+    ]
+  },
+  {
+    "id": 85,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "以下哪项是白血病最常见的临床表现？",
+    "options": [
+      "A. 肝区疼痛",
+      "B. 发热、贫血、出血、感染",
+      "C. 多饮多尿",
+      "D. 皮疹伴关节痛"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "白血病骨髓正常造血受抑，常出现贫血、感染发热和出血，可伴肝脾淋巴结肿大。",
+    "knowledgeIds": [
+      "kp-hema-anemia",
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 86,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪项不符合特发性血小板减少性紫癜的实验室检查？",
+    "options": [
+      "A. 血小板减少",
+      "B. 出血时间延长",
+      "C. 血块收缩不良",
+      "D. 凝血功能异常"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "ITP 主要是血小板数量减少及相关止血功能异常，凝血因子通常正常，因此凝血功能多正常。",
+    "knowledgeIds": [
+      "kp-hema-bleeding-lymphoma"
+    ]
+  },
+  {
+    "id": 87,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "急性白血病与慢性白血病的主要区别在于：",
+    "options": [
+      "A. 发病年龄不同",
+      "B. 骨髓中原始细胞比例及病程进展速度",
+      "C. 是否出现肝脾肿大",
+      "D. 是否需要化疗"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "急性白血病原始细胞比例高、进展快；慢性白血病分化相对较成熟、病程较慢。",
+    "knowledgeIds": [
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 88,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "霍奇金淋巴瘤最特异的病理表现是：",
+    "options": [
+      "A. 大量中性粒细胞浸润",
+      "B. R-S 细胞",
+      "C. 浆细胞增生",
+      "D. 纤维组织增生"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Reed-Sternberg 细胞是霍奇金淋巴瘤的特征性病理细胞。",
+    "knowledgeIds": [
+      "kp-hema-bleeding-lymphoma"
+    ]
+  },
+  {
+    "id": 89,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "急性白血病诊断的主要依据是：",
+    "options": [
+      "A. 发热、贫血、出血",
+      "B. 白细胞计数增高",
+      "C. 淋巴结肿大",
+      "D. 胸骨压痛",
+      "E. 骨髓中原始细胞计数明显增高"
+    ],
+    "answer": [
+      "E"
+    ],
+    "explanation": "急性白血病诊断关键依靠骨髓检查，原始细胞明显增高是主要依据；发热、贫血、出血等是常见临床表现。",
+    "knowledgeIds": [
+      "kp-hema-anemia",
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 90,
+    "category": "血液系统疾病主题复习题",
+    "type": "multiple",
+    "kind": "choice",
+    "question": "白血病常见的体征有哪些？（多选）",
+    "options": [
+      "A. 睑结膜苍白",
+      "B. 胸骨压痛",
+      "C. 浅表淋巴结肿大",
+      "D. 皮肤出血点",
+      "E. 心脏杂音"
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "explanation": "白血病可因贫血出现睑结膜苍白和心脏杂音，因白血病细胞浸润出现胸骨压痛、浅表淋巴结肿大，因血小板减少或凝血异常出现皮肤出血点。",
+    "knowledgeIds": [
+      "kp-hema-anemia",
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 91,
+    "category": "血液系统疾病主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "缺铁性贫血的说法不正确的是：",
+    "options": [
+      "A. 有面白乏力",
+      "B. 口角炎",
+      "C. 小细胞低色素贫血",
+      "D. 骨髓铁染色强阳性"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "缺铁性贫血骨髓铁染色通常为阴性或弱阳性，外铁减少或消失，内铁减少；面白乏力、口角炎和小细胞低色素贫血均可见于缺铁性贫血。",
+    "knowledgeIds": [
+      "kp-hema-ida",
+      "kp-hema-anemia"
+    ]
+  },
+  {
+    "id": 92,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述贫血的三大主要发病机制。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "红细胞生成减少、红细胞破坏过多、失血。",
+    "explanation": "参考答案：红细胞生成减少、红细胞破坏过多、失血。；解析：缺铁性贫血属于生成减少，溶血性贫血属于破坏过多，月经过多或消化道出血属于失血。",
+    "knowledgeIds": [
+      "kp-hema-ida",
+      "kp-hema-anemia"
+    ]
+  },
+  {
+    "id": 93,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述急性白血病与慢性白血病的分型要点及分类。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "急性白血病以原始/幼稚细胞异常增殖为主，起病急、进展快，主要分急性髓系白血病和急性淋巴细胞白血病；慢性白血病病程较慢，细胞分化相对成熟，常见慢性粒细胞白血病和慢性淋巴细胞白血病。",
+    "explanation": "参考答案：急性白血病以原始/幼稚细胞异常增殖为主，起病急、进展快，主要分急性髓系白血病和急性淋巴细胞白血病；慢性白血病病程较慢，细胞分化相对成熟，常见慢性粒细胞白血病和慢性淋巴细胞白血病。；解析：区分核心是病程速度、细胞成熟程度和骨髓原始细胞比例。",
+    "knowledgeIds": [
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 94,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "淋巴瘤的全身症状包括哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "发热、盗汗、体重下降，即 B 症状；还可有乏力、皮肤瘙痒等。",
+    "explanation": "参考答案：发热、盗汗、体重下降，即 B 症状；还可有乏力、皮肤瘙痒等。；解析：B 症状提示疾病活动度和预后评估意义。",
+    "knowledgeIds": [
+      "kp-hema-bleeding-lymphoma"
+    ]
+  },
+  {
+    "id": 95,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述出血性疾病的三大类病因原理。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "血管壁异常、血小板数量或功能异常、凝血因子或凝血机制异常。",
+    "explanation": "参考答案：血管壁异常、血小板数量或功能异常、凝血因子或凝血机制异常。；解析：皮肤黏膜出血多见于血管或血小板问题，深部出血和关节腔出血更提示凝血因子异常。",
+    "knowledgeIds": [
+      "kp-hema-ida"
+    ]
+  },
+  {
+    "id": 96,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述白血病的定义及三大主要临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "白血病是造血干/祖细胞恶性克隆性疾病，异常白血病细胞在骨髓和其他造血组织中大量增殖并抑制正常造血。三大主要表现为贫血、感染发热、出血。",
+    "explanation": "参考答案：白血病是造血干/祖细胞恶性克隆性疾病，异常白血病细胞在骨髓和其他造血组织中大量增殖并抑制正常造血。三大主要表现为贫血、感染发热、出血。；解析：本质是恶性克隆增殖和骨髓衰竭。",
+    "knowledgeIds": [
+      "kp-hema-anemia",
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 97,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "【题干1】女性患者，28 岁，公司职员。近半年逐渐出现面色苍白、乏力、头晕、注意力不集中，活动后心慌气短。近 3 个月月经量明显增多，每次经期持续 7-8 天（既往 5 天），经量约为既往 1.5 倍。平素食量正常，不挑食，但很少吃红肉和动物肝脏。无胃肠道疾病史，无手术史。体格检查：面色及甲床苍白，舌乳头正常，无黄疸。心率 96 次/分。实验室检查：血红蛋白（Hb）78 g/L，红细胞平均体积（MCV）68 fL，血清铁 5 μmol/L，血清铁蛋白 8 μg/L。 问题1：该患者的贫血诊断是什么？ 问题2：诊断依据有哪些，包括临床表现、饮食习惯、体格检查、实验室结果？ 问题3：治疗建议有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "缺铁性贫血。 临床表现为面色苍白、乏力、头晕、注意力不集中、活动后心慌气短；饮食习惯为很少吃红肉和动物肝脏，铁摄入不足；体格检查见面色及甲床苍白；实验室检查示 Hb 78 g/L、MCV 68 fL、血清铁 5 μmol/L、血清铁蛋白 8 μg/L，符合小细胞低色素性、缺铁性贫血特点。 处理月经量增多等失铁原因；增加含铁食物摄入；补充铁剂；复查血常规和铁代谢指标。",
+    "explanation": "参考答案：缺铁性贫血。 临床表现为面色苍白、乏力、头晕、注意力不集中、活动后心慌气短；饮食习惯为很少吃红肉和动物肝脏，铁摄入不足；体格检查见面色及甲床苍白；实验室检查示 Hb 78 g/L、MCV 68 fL、血清铁 5 μmol/L、血清铁蛋白 8 μg/L，符合小细胞低色素性、缺铁性贫血特点。 处理月经量增多等失铁原因；增加含铁食物摄入；补充铁剂；复查血常规和铁代谢指标。；解析：低 MCV + 低铁蛋白是缺铁性贫血的关键证据，年轻女性常见原因为月经过多和铁摄入不足。",
+    "knowledgeIds": [
+      "kp-hema-ida",
+      "kp-hema-anemia"
+    ]
+  },
+  {
+    "id": 98,
+    "category": "血液系统疾病主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "【题干2】一位 20 岁的大学生，近 3 周无明显诱因出现进行性加重的面色苍白、乏力、活动后心慌气短。1 周前开始反复发烧，体温最高 39.5℃，伴咽痛，但无明显咳嗽、流涕。近 3 天发现刷牙时牙龈容易出血，腿上出现多处不明原因的瘀斑，昨晚鼻腔少量出血一次。到医院查血常规显示：血红蛋白 70 g/L，白细胞 35×10^9/L，血小板 20×10^9/L。骨髓涂片可见大量原始细胞 >30%。 问题1：患者的临床表现有哪些，异常的检查结果有哪些？ 问题2：该患者考虑什么疾病？ 问题3：应给予哪些治疗措施？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "临床表现包括面色苍白、乏力、活动后心慌气短，反复发热、咽痛，牙龈出血、瘀斑、鼻出血。异常检查结果包括 Hb 70 g/L、白细胞 35×10^9/L、血小板 20×10^9/L，骨髓涂片原始细胞 >30%。 急性白血病。 完善白血病分型及相关检查；给予抗感染、输血或血小板支持等对症支持治疗；根据分型进行规范化专科治疗。",
+    "explanation": "参考答案：临床表现包括面色苍白、乏力、活动后心慌气短，反复发热、咽痛，牙龈出血、瘀斑、鼻出血。异常检查结果包括 Hb 70 g/L、白细胞 35×10^9/L、血小板 20×10^9/L，骨髓涂片原始细胞 >30%。 急性白血病。 完善白血病分型及相关检查；给予抗感染、输血或血小板支持等对症支持治疗；根据分型进行规范化专科治疗。；解析：贫血、感染、出血三联征加骨髓原始细胞显著增多，高度提示急性白血病。",
+    "knowledgeIds": [
+      "kp-hema-anemia",
+      "kp-hema-leukemia"
+    ]
+  },
+  {
+    "id": 99,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "single",
+    "kind": "choice",
+    "question": "心房颤动心电图的典型表现是（）",
+    "options": [
+      "A. P 波消失，代之以规律 F 波",
+      "B. P 波消失，代之以不规则 f 波",
+      "C. PR 间期延长",
+      "D. QRS 波群宽大畸形"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "心房颤动心电图表现为 P 波消失，代之以大小、形态、间距不规则的 f 波，RR 间期绝对不规则。",
+    "knowledgeIds": [
+      "kp-cardio-af"
+    ]
+  },
+  {
+    "id": 100,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "single",
+    "kind": "choice",
+    "question": "急性心肌梗死最早出现的最突出症状是（）",
+    "options": [
+      "A. 心律失常",
+      "B. 疼痛",
+      "C. 低血压休克",
+      "D. 心力衰竭"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "急性心肌梗死最早、最突出的症状通常是持续而剧烈的胸痛，休息或含服硝酸甘油不能完全缓解。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 101,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "single",
+    "kind": "choice",
+    "question": "指南目标：高危人群的血压控制目标是？",
+    "options": [
+      "A. 130/80 mmHg 以下",
+      "B. 140/90 mmHg 以下",
+      "C. 150/100 mmHg 以下",
+      "D. 130/85 mmHg 以下"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "该随堂测题目指向高危人群更严格的血压控制目标，选 130/80 mmHg 以下。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 102,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述急性心肌梗死的并发症。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "心律失常、心力衰竭、心源性休克、乳头肌功能失调或断裂、室间隔穿孔、心室游离壁破裂、室壁瘤、附壁血栓、心包炎等。",
+    "explanation": "参考答案：心律失常、心力衰竭、心源性休克、乳头肌功能失调或断裂、室间隔穿孔、心室游离壁破裂、室壁瘤、附壁血栓、心包炎等。；解析：急性期最常见危险是心律失常，机械并发症虽少见但致死率高。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 103,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述心绞痛与急性心肌梗死疼痛的主要区别。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "心绞痛多持续数分钟，休息或含服硝酸甘油可缓解；心梗疼痛更剧烈，常持续 30 分钟以上，休息或硝酸甘油缓解不明显，可伴出汗、恶心、濒死感。",
+    "explanation": "参考答案：心绞痛多持续数分钟，休息或含服硝酸甘油可缓解；心梗疼痛更剧烈，常持续 30 分钟以上，休息或硝酸甘油缓解不明显，可伴出汗、恶心、濒死感。；解析：持续时间长、程度重、硝酸甘油无效提示心梗。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 104,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述室性期前收缩的心电图特点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "提前出现宽大畸形 QRS 波，时限通常 >0.12 s，其前无相关 P 波，T 波方向多与 QRS 主波相反，常有完全代偿间歇。",
+    "explanation": "参考答案：提前出现宽大畸形 QRS 波，时限通常 >0.12 s，其前无相关 P 波，T 波方向多与 QRS 主波相反，常有完全代偿间歇。；解析：室性早搏起源于心室，故 QRS 宽大畸形。",
+    "knowledgeIds": [
+      "kp-cardio-af"
+    ]
+  },
+  {
+    "id": 105,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述休克的诊断要点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "有致休克病因，出现低血压或脉压差缩小、心率增快、皮肤湿冷、意识改变、尿量减少、乳酸升高、组织灌注不足等。",
+    "explanation": "参考答案：有致休克病因，出现低血压或脉压差缩小、心率增快、皮肤湿冷、意识改变、尿量减少、乳酸升高、组织灌注不足等。；解析：休克本质是组织低灌注，血压下降不是唯一标准。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 106,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "诊断冠心病的影像学检查有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "冠状动脉 CT 血管成像、冠状动脉造影、心脏超声、核素心肌灌注显像、心脏 MRI 等。",
+    "explanation": "参考答案：冠状动脉 CT 血管成像、冠状动脉造影、心脏超声、核素心肌灌注显像、心脏 MRI 等。；解析：冠脉造影是评价冠脉狭窄的经典金标准。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 107,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "稳定型心绞痛的典型胸痛特点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "胸骨后压榨样或紧缩样疼痛，常由劳累、情绪激动诱发，休息或含服硝酸甘油数分钟内缓解，可向左肩、左臂、下颌放射。",
+    "explanation": "参考答案：胸骨后压榨样或紧缩样疼痛，常由劳累、情绪激动诱发，休息或含服硝酸甘油数分钟内缓解，可向左肩、左臂、下颌放射。；解析：特点是诱因明确、持续短、可缓解、发作性质相对稳定。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 108,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "心房颤动的听诊特点及心电图表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "听诊为心律绝对不齐、第一心音强弱不等、脉搏短绌；心电图为 P 波消失，代之以 f 波，RR 间期绝对不规则。",
+    "explanation": "参考答案：听诊为心律绝对不齐、第一心音强弱不等、脉搏短绌；心电图为 P 波消失，代之以 f 波，RR 间期绝对不规则。；解析：房颤的核心是心房电活动紊乱和心室律不规则。",
+    "knowledgeIds": [
+      "kp-cardio-af"
+    ]
+  },
+  {
+    "id": 109,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述心脏骤停的典型临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "突发意识丧失、大动脉搏动消失、呼吸停止或叹息样呼吸、瞳孔散大、面色苍白或发绀。",
+    "explanation": "参考答案：突发意识丧失、大动脉搏动消失、呼吸停止或叹息样呼吸、瞳孔散大、面色苍白或发绀。；解析：判断心脏骤停重点是意识、呼吸和大动脉搏动。",
+    "knowledgeIds": [
+      "kp-cardio-cpr"
+    ]
+  },
+  {
+    "id": 110,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述右心衰竭最具特征性的体征。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "颈静脉怒张、肝颈静脉回流征阳性、肝大、下肢水肿、胸腹水等，其中颈静脉怒张和肝颈静脉回流征阳性较具特征性。",
+    "explanation": "参考答案：颈静脉怒张、肝颈静脉回流征阳性、肝大、下肢水肿、胸腹水等，其中颈静脉怒张和肝颈静脉回流征阳性较具特征性。；解析：右心衰主要表现为体循环淤血。",
+    "knowledgeIds": [
+      "kp-cardio-hf-htn"
+    ]
+  },
+  {
+    "id": 111,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述高血压五大类常用降压药物。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "利尿剂、钙通道阻滞剂、ACEI、ARB、β受体阻滞剂。",
+    "explanation": "参考答案：利尿剂、钙通道阻滞剂、ACEI、ARB、β受体阻滞剂。；解析：个体化选药需考虑年龄、合并症、靶器官损害和不良反应。",
+    "knowledgeIds": [
+      "kp-cardio-hf-htn"
+    ]
+  },
+  {
+    "id": 112,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述胸外心脏按压的操作要点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "按压部位为胸骨下半部，频率 100-120 次/分，成人深度 5-6 cm，保证胸廓充分回弹，减少中断，按压与通气 30:2。",
+    "explanation": "参考答案：按压部位为胸骨下半部，频率 100-120 次/分，成人深度 5-6 cm，保证胸廓充分回弹，减少中断，按压与通气 30:2。；解析：高质量按压是基础生命支持核心。",
+    "knowledgeIds": [
+      "kp-cardio-cpr"
+    ]
+  },
+  {
+    "id": 113,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "short",
+    "question": "慢性左心衰的常见临床症状。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "劳力性呼吸困难、夜间阵发性呼吸困难、端坐呼吸、咳嗽咳痰、乏力、活动耐量下降等。",
+    "explanation": "参考答案：劳力性呼吸困难、夜间阵发性呼吸困难、端坐呼吸、咳嗽咳痰、乏力、活动耐量下降等。；解析：左心衰主要导致肺淤血和心排量下降。",
+    "knowledgeIds": [
+      "kp-cardio-hf-htn"
+    ]
+  },
+  {
+    "id": 114,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "论述慢性心力衰竭的常见诱因。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "感染、心律失常、心肌缺血、血压控制不佳、输液过多过快、劳累、情绪激动、妊娠分娩、贫血、甲亢、肾功能恶化、不规律用药等。",
+    "explanation": "参考答案：感染、心律失常、心肌缺血、血压控制不佳、输液过多过快、劳累、情绪激动、妊娠分娩、贫血、甲亢、肾功能恶化、不规律用药等。；解析：诱因会增加心脏负荷或降低心肌功能，导致失代偿。",
+    "knowledgeIds": [
+      "kp-cardio-ami-angina"
+    ]
+  },
+  {
+    "id": 115,
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "论述基本生命支持（徒手心肺复苏）的完整操作步骤。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "确认环境安全，判断反应和呼吸，呼救并取 AED，检查脉搏不超过 10 秒，立即胸外按压，开放气道，人工呼吸，按 30:2 循环，AED 到达后按提示除颤，持续 CPR 至患者恢复、专业人员接手或施救者无法继续。",
+    "explanation": "参考答案：确认环境安全，判断反应和呼吸，呼救并取 AED，检查脉搏不超过 10 秒，立即胸外按压，开放气道，人工呼吸，按 30:2 循环，AED 到达后按提示除颤，持续 CPR 至患者恢复、专业人员接手或施救者无法继续。；解析：流程重点是早识别、早呼救、早 CPR、早除颤。",
+    "knowledgeIds": [
+      "kp-cardio-cpr"
+    ]
+  },
+  {
+    "id": 116,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克进行血流动力学监测的具体指标？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "血压、心率、尿量、中心静脉压、平均动脉压、乳酸、中心静脉血氧饱和度、心排量/心指数、每搏量变异度、外周血管阻力等。",
+    "explanation": "参考答案：血压、心率、尿量、中心静脉压、平均动脉压、乳酸、中心静脉血氧饱和度、心排量/心指数、每搏量变异度、外周血管阻力等。；解析：监测目的在于判断容量状态、灌注水平和治疗反应。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor"
+    ]
+  },
+  {
+    "id": 117,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克分型，是否存在混合性休克？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "常分为低血容量性、心源性、分布性、梗阻性休克。临床可存在混合性休克，如感染性休克合并心功能抑制或失血。",
+    "explanation": "参考答案：常分为低血容量性、心源性、分布性、梗阻性休克。临床可存在混合性休克，如感染性休克合并心功能抑制或失血。；解析：真实患者常不只一种机制，治疗需动态评估主导因素。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-treatment"
+    ]
+  },
+  {
+    "id": 118,
+    "category": "休克主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "心源性休克时一系列病理生理变化的基础是：",
+    "options": [
+      "A. 急性泵衰竭使心排血量减少致有效循环量不足",
+      "B. 血容量不足",
+      "C. 动脉血管容积增加",
+      "D. 静脉血管容积增加",
+      "E. 弥散性血管内凝血"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "心源性休克核心是心泵功能急剧下降导致组织灌注不足。",
+    "knowledgeIds": [
+      "kp-shock-core"
+    ]
+  },
+  {
+    "id": 119,
+    "category": "休克主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "失血性休克救治时关于患者体位最准确的是：",
+    "options": [
+      "A. 端坐位，双腿下垂",
+      "B. 端坐位，双腿上抬",
+      "C. 平卧位",
+      "D. 平卧位，腿部抬高 30°",
+      "E. 左侧卧位"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "平卧并抬高下肢有助于增加静脉回流，但根本治疗仍是止血和补容量。",
+    "knowledgeIds": [
+      "kp-shock-core"
+    ]
+  },
+  {
+    "id": 120,
+    "category": "休克主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "休克的最主要特征是：",
+    "options": [
+      "A. 心排血量降低",
+      "B. 动脉血压降低",
+      "C. 组织微循环灌流量锐减",
+      "D. 外周阻力升高",
+      "E. 外周阻力降低"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "休克本质是组织灌注不足和细胞缺氧。",
+    "knowledgeIds": [
+      "kp-shock-core"
+    ]
+  },
+  {
+    "id": 121,
+    "category": "休克主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪一类不属于低血容量性休克的原因？",
+    "options": [
+      "A. 腹泻",
+      "B. 烧伤",
+      "C. 肠梗阻",
+      "D. 肝脓肿",
+      "E. 脱水"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "肝脓肿更可能导致感染性休克；腹泻、烧伤、肠梗阻、脱水可造成容量丢失。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-treatment"
+    ]
+  },
+  {
+    "id": 122,
+    "category": "休克主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "烫伤后创面感染、高热、脓性分泌物，若出现休克最可能的原因是：",
+    "options": [
+      "A. 失血性休克",
+      "B. 梗阻性休克",
+      "C. 感染性休克",
+      "D. 心源性休克",
+      "E. 低血容量性休克"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "高热、脓性分泌物、坏死和感染灶提示感染性休克。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-treatment"
+    ]
+  },
+  {
+    "id": 123,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克的血流动力学分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "低血容量性、心源性、分布性、梗阻性。",
+    "explanation": "参考答案：低血容量性、心源性、分布性、梗阻性。；解析：分类依据有效循环血量、心泵功能、血管张力和循环通路受阻等机制。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor"
+    ]
+  },
+  {
+    "id": 124,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克微循环监测方法？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "皮肤温度和花斑、毛细血管再充盈时间、尿量、乳酸、中心静脉血氧饱和度、舌下微循环成像等。",
+    "explanation": "参考答案：皮肤温度和花斑、毛细血管再充盈时间、尿量、乳酸、中心静脉血氧饱和度、舌下微循环成像等。；解析：微循环改善比单纯血压正常更能反映组织灌注。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor"
+    ]
+  },
+  {
+    "id": 125,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克时常见临床表现？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "神志淡漠或烦躁、皮肤湿冷、脉搏细速、血压下降或脉压差缩小、尿量减少、呼吸急促、乳酸升高等。",
+    "explanation": "参考答案：神志淡漠或烦躁、皮肤湿冷、脉搏细速、血压下降或脉压差缩小、尿量减少、呼吸急促、乳酸升高等。；解析：早期可血压尚正常，但已有组织低灌注表现。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor"
+    ]
+  },
+  {
+    "id": 126,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "感染性休克治疗原则？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "早期识别，尽快控制感染源，及时使用抗菌药物，液体复苏，必要时血管活性药物，监测乳酸和尿量，器官功能支持。",
+    "explanation": "参考答案：早期识别，尽快控制感染源，及时使用抗菌药物，液体复苏，必要时血管活性药物，监测乳酸和尿量，器官功能支持。；解析：感染性休克治疗强调“抗感染 + 复苏 + 器官支持”。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor",
+      "kp-shock-treatment"
+    ]
+  },
+  {
+    "id": 127,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "休克的监测：一般监测、特殊监测都有哪些内容？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "一般监测包括意识、皮肤、血压、心率、呼吸、尿量、体温、末梢循环；特殊监测包括动脉压、有创血流动力学、CVP、心排量、乳酸、血气、ScvO2、超声评估等。",
+    "explanation": "参考答案：一般监测包括意识、皮肤、血压、心率、呼吸、尿量、体温、末梢循环；特殊监测包括动脉压、有创血流动力学、CVP、心排量、乳酸、血气、ScvO2、超声评估等。；解析：一般监测快速可得，特殊监测用于指导精准复苏。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor"
+    ]
+  },
+  {
+    "id": 128,
+    "category": "休克主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "低血容量休克如何评估容量状态？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "结合病史、失血/失液量、血压心率、尿量、皮肤灌注、乳酸、血红蛋白、超声下腔静脉和心脏充盈、被动抬腿试验及动态容量反应指标。",
+    "explanation": "参考答案：结合病史、失血/失液量、血压心率、尿量、皮肤灌注、乳酸、血红蛋白、超声下腔静脉和心脏充盈、被动抬腿试验及动态容量反应指标。；解析：容量评估不能只看 CVP，应重视动态反应和组织灌注。",
+    "knowledgeIds": [
+      "kp-shock-core",
+      "kp-shock-monitor",
+      "kp-shock-treatment"
+    ]
+  },
+  {
+    "id": 129,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "MODS 的本质发病基础是：",
+    "options": [
+      "A. 单一器官功能衰竭",
+      "B. 局部炎症反应",
+      "C. 全身炎症反应综合征（SIRS）",
+      "D. 慢性疾病终末期衰竭",
+      "E. 免疫抑制状态"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "MODS 常由失控炎症反应、免疫紊乱和微循环障碍推动。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 130,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪项不属于 MODS 常见诱因？",
+    "options": [
+      "A. 严重创伤",
+      "B. 脓毒症",
+      "C. 急性重症胰腺炎",
+      "D. 慢性肾衰竭终末期",
+      "E. 大手术后"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "MODS 多为急性严重打击后多个器官功能障碍，不等同于慢性终末期器官衰竭。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 131,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于 MODS 的临床类型，下列说法正确的是：",
+    "options": [
+      "A. 原发性 MODS 发生较晚",
+      "B. 继发性 MODS 与感染无关",
+      "C. 速发型在 24 小时内多个器官功能障碍",
+      "D. 迟发型为同时多个器官衰竭",
+      "E. 速发型预后较好"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "速发型常在严重打击后短时间内发生，迟发型多与后续感染、炎症失控等有关。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 132,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "ARDS 最主要的病理生理特征是：",
+    "options": [
+      "A. 低灌注",
+      "B. 高通透性肺水肿",
+      "C. 心源性肺水肿",
+      "D. 支气管痉挛",
+      "E. 肺血栓形成"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "ARDS 是肺泡-毛细血管膜损伤导致的非心源性高通透性肺水肿和顽固低氧。",
+    "knowledgeIds": [
+      "kp-mods-ards-ecmo"
+    ]
+  },
+  {
+    "id": 133,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "ECMO 的主要作用是：",
+    "options": [
+      "A. 改善神经功能",
+      "B. 替代部分或全部心肺功能",
+      "C. 提高免疫功能",
+      "D. 降低血糖",
+      "E. 改善肝功能"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "ECMO 通过体外膜肺氧合支持心肺功能，为原发病治疗争取时间。",
+    "knowledgeIds": [
+      "kp-mods-ards-ecmo"
+    ]
+  },
+  {
+    "id": 134,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "请简述 MODS 的定义。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "MODS 是严重感染、创伤、休克等急性打击后，两个或两个以上器官或系统发生功能障碍，不能维持内环境稳定的临床综合征。",
+    "explanation": "参考答案：MODS 是严重感染、创伤、休克等急性打击后，两个或两个以上器官或系统发生功能障碍，不能维持内环境稳定的临床综合征。；解析：关键词是“急性打击后”“两个及以上器官”“功能障碍”。",
+    "knowledgeIds": [
+      "kp-mods-definition"
+    ]
+  },
+  {
+    "id": 135,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "列举 MODS 的常见病因。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "脓毒症、严重创伤、大手术、休克、重症胰腺炎、大面积烧伤、严重感染、缺血再灌注损伤等。",
+    "explanation": "参考答案：脓毒症、严重创伤、大手术、休克、重症胰腺炎、大面积烧伤、严重感染、缺血再灌注损伤等。；解析：共同特点是强烈全身炎症和组织灌注障碍。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 136,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "MODS 的主要发病机制有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "SIRS/CARS 失衡、炎症介质释放、微循环障碍、缺血再灌注损伤、肠屏障损伤和细菌/内毒素移位、凝血功能紊乱、线粒体功能障碍等。",
+    "explanation": "参考答案：SIRS/CARS 失衡、炎症介质释放、微循环障碍、缺血再灌注损伤、肠屏障损伤和细菌/内毒素移位、凝血功能紊乱、线粒体功能障碍等。；解析：MODS 不是单器官问题，而是全身反应失控。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 137,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "MODS 的诊断依据包括哪三方面？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "有严重原发病或诱因；出现两个或两个以上器官功能障碍；有相应临床表现和实验室/影像学指标支持。",
+    "explanation": "参考答案：有严重原发病或诱因；出现两个或两个以上器官功能障碍；有相应临床表现和实验室/影像学指标支持。；解析：诊断要结合病因、器官功能和动态变化。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 138,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "ARDS 的主要诊断要点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "急性起病，低氧血症，胸部影像双肺浸润影，不能完全由心衰或液体过负荷解释，常有明确诱因。",
+    "explanation": "参考答案：急性起病，低氧血症，胸部影像双肺浸润影，不能完全由心衰或液体过负荷解释，常有明确诱因。；解析：ARDS 的核心是非心源性肺水肿和顽固性低氧。",
+    "knowledgeIds": [
+      "kp-mods-ards-ecmo"
+    ]
+  },
+  {
+    "id": 139,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试述 MODS 的发病机制及其临床意义。 答案要点：严重打击诱发全身炎症反应，炎症介质、内皮损伤、凝血紊乱和微循环障碍导致组织缺氧；肠屏障破坏、感染和免疫抑制进一步放大反应，最终多器官功能障碍。临床意义在于提示应早期识别高危患者、控制原发病、维持灌注和氧合、保护器官功能。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "答题应从“炎症-微循环-免疫-器官损伤”链条展开。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 140,
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "论述 MODS 的治疗原则。 答案要点：治疗原发病，控制感染和感染源；早期复苏，维持氧合、循环和灌注；器官功能支持，如机械通气、CRRT、血管活性药物、营养支持；纠正内环境紊乱；预防并发症，动态监测。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "MODS 无单一特效治疗，关键是病因控制和综合支持。",
+    "knowledgeIds": [
+      "kp-mods-definition",
+      "kp-mods-mechanism"
+    ]
+  },
+  {
+    "id": 141,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于急性胃肠炎的治疗原则，下列哪项是错误的？",
+    "options": [
+      "A. 早期进食易消化流质饮食",
+      "B. 轻中度脱水首选口服补液盐",
+      "C. 抗生素应作为常规治疗药物",
+      "D. 避免盲目使用止泻药"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "急性胃肠炎多数为病毒性或自限性，抗生素不应常规使用。",
+    "knowledgeIds": [
+      "kp-digest-gastroenteritis"
+    ]
+  },
+  {
+    "id": 142,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "single",
+    "kind": "choice",
+    "question": "肝硬化失代偿期最突出的临床表现是：",
+    "options": [
+      "A. 肝掌",
+      "B. 蜘蛛痣",
+      "C. 腹水",
+      "D. 黄疸"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "腹水是肝硬化失代偿期最常见和突出的表现之一。",
+    "knowledgeIds": [
+      "kp-digest-cirrhosis"
+    ]
+  },
+  {
+    "id": 143,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪项是克罗恩病（CD）典型的影像学表现？",
+    "options": [
+      "A. 铅管征",
+      "B. 跳跃征",
+      "C. 结肠袋消失",
+      "D. 病变从直肠开始连续蔓延"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "CD 常为节段性、跳跃性病变；UC 常从直肠开始连续累及，可见铅管征。",
+    "knowledgeIds": [
+      "kp-digest-ibd-ulcer"
+    ]
+  },
+  {
+    "id": 144,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "single",
+    "kind": "choice",
+    "question": "消化性溃疡患者突发剧烈上腹痛，蔓延至全腹，伴板状腹、肝浊音界消失，最可能的并发症是：",
+    "options": [
+      "A. 出血",
+      "B. 幽门梗阻",
+      "C. 癌变",
+      "D. 穿孔"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "突发全腹痛、板状腹和膈下游离气体相关体征提示溃疡穿孔。",
+    "knowledgeIds": [
+      "kp-digest-ibd-ulcer"
+    ]
+  },
+  {
+    "id": 145,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "single",
+    "kind": "choice",
+    "question": "急腹症患者在未明确诊断前，下列哪项处理是错误的？",
+    "options": [
+      "A. 禁食、禁水",
+      "B. 使用强镇痛药缓解疼痛",
+      "C. 禁热敷",
+      "D. 禁灌肠"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "未明确诊断前强镇痛可能掩盖病情，影响判断。",
+    "knowledgeIds": [
+      "kp-digest-acute-abdomen"
+    ]
+  },
+  {
+    "id": 146,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述急性胃肠炎的主要病因及治疗原则。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "病因包括病毒、细菌、毒素、饮食不洁等。治疗以补液和纠正电解质紊乱为主，清淡饮食，必要时止吐、退热；抗生素仅用于明确或高度怀疑细菌感染、重症或特殊人群。",
+    "explanation": "参考答案：病因包括病毒、细菌、毒素、饮食不洁等。治疗以补液和纠正电解质紊乱为主，清淡饮食，必要时止吐、退热；抗生素仅用于明确或高度怀疑细菌感染、重症或特殊人群。；解析：补液比止泻更关键。",
+    "knowledgeIds": [
+      "kp-digest-gastroenteritis"
+    ]
+  },
+  {
+    "id": 147,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述肝硬化门静脉高压的三大临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "脾大及脾功能亢进、侧支循环开放、腹水。",
+    "explanation": "参考答案：脾大及脾功能亢进、侧支循环开放、腹水。；解析：门静脉压力升高导致血流改道和液体漏出。",
+    "knowledgeIds": [
+      "kp-digest-cirrhosis"
+    ]
+  },
+  {
+    "id": 148,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述消化性溃疡的临床四大特点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "慢性、周期性、节律性上腹痛，疼痛可与进食有关。",
+    "explanation": "参考答案：慢性、周期性、节律性上腹痛，疼痛可与进食有关。；解析：十二指肠溃疡常为空腹痛/夜间痛，进食缓解；胃溃疡多餐后痛。",
+    "knowledgeIds": [
+      "kp-digest-ibd-ulcer"
+    ]
+  },
+  {
+    "id": 149,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述急腹症患者护理评估中“五禁”原则。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "禁食、禁饮、禁灌肠、禁热敷、禁随意使用强镇痛药。",
+    "explanation": "参考答案：禁食、禁饮、禁灌肠、禁热敷、禁随意使用强镇痛药。；解析：目的是避免加重病情或掩盖腹部体征。",
+    "knowledgeIds": [
+      "kp-digest-acute-abdomen"
+    ]
+  },
+  {
+    "id": 150,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述 UC 与 CD 在影像学上的主要区别。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "UC 多从直肠开始连续向近端累及，病变局限于结肠，可见结肠袋消失、铅管征；CD 可累及全消化道，节段性跳跃分布，可见肠腔狭窄、瘘管、铺路石样改变。",
+    "explanation": "参考答案：UC 多从直肠开始连续向近端累及，病变局限于结肠，可见结肠袋消失、铅管征；CD 可累及全消化道，节段性跳跃分布，可见肠腔狭窄、瘘管、铺路石样改变。；解析：UC 连续浅表，CD 跳跃全层。",
+    "knowledgeIds": [
+      "kp-digest-ibd-ulcer"
+    ]
+  },
+  {
+    "id": 151,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "结合案例一：乙肝病史 12 年，乏力、腹胀、尿少、蜘蛛痣、肝掌、蛙状腹、移动性浊音阳性，试述诊断考虑和依据。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "考虑乙肝相关肝硬化失代偿期伴腹水。依据为长期乙肝病史，乏力腹胀，蜘蛛痣、肝掌提示慢性肝病，蛙状腹和移动性浊音阳性提示腹水，尿少提示有效循环血量下降或肾灌注受影响。",
+    "explanation": "参考答案：考虑乙肝相关肝硬化失代偿期伴腹水。依据为长期乙肝病史，乏力腹胀，蜘蛛痣、肝掌提示慢性肝病，蛙状腹和移动性浊音阳性提示腹水，尿少提示有效循环血量下降或肾灌注受影响。；解析：题干表现集中指向肝硬化失代偿和门静脉高压。",
+    "knowledgeIds": [
+      "kp-digest-cirrhosis"
+    ]
+  },
+  {
+    "id": 152,
+    "category": "消化系统疾病主题复习题（一）",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试述消化性溃疡的病因机制、常见并发症及处理原则。 答案要点：病因机制包括幽门螺杆菌感染、NSAIDs、胃酸和胃蛋白酶侵袭增强、黏膜防御下降、吸烟和应激等。并发症包括出血、穿孔、幽门梗阻、癌变。处理包括根除幽门螺杆菌、抑酸、停用或减少 NSAIDs、保护胃黏膜；出血需内镜止血和补液输血，穿孔多需外科处理，梗阻需胃肠减压和必要手术。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "参考答案见解析",
+    "explanation": "答题主线是“攻击因子增强/防御减弱 → 溃疡 → 并发症分层处理”。",
+    "knowledgeIds": [
+      "kp-digest-gastroenteritis",
+      "kp-digest-ibd-ulcer"
+    ]
+  },
+  {
+    "id": 153,
+    "category": "急诊医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "复苏过程中评估和决策主要基于哪三个体征？",
+    "options": [
+      "A. 呼吸、血压、肤色",
+      "B. 血压、肤色、心跳",
+      "C. 呼吸、心跳、肤色",
+      "D. 呼吸、血压、心跳",
+      "E. 呼吸、心跳、意识"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "复苏评估常以呼吸、心率/心跳和肤色/循环灌注为重要依据。",
+    "knowledgeIds": [
+      "kp-emergency-cpr",
+      "kp-emergency-arrest"
+    ]
+  },
+  {
+    "id": 154,
+    "category": "急诊医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "单人或双人进行心肺复苏时，胸外按压与通气的比率为：",
+    "options": [
+      "A. 单人 30:2；双人 30:2",
+      "B. 单人 30:2；双人 15:2",
+      "C. 单人 30:1；双人 30:1",
+      "D. 单人 30:1；双人 15:1",
+      "E. 单人 15:2；双人 15:2"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "成人基础生命支持中，无论单人或双人，常用按压通气比为 30:2。",
+    "knowledgeIds": [
+      "kp-emergency-cpr"
+    ]
+  },
+  {
+    "id": 155,
+    "category": "急诊医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "成人心肺复苏时胸外按压的深度为：",
+    "options": [
+      "A. 至少 5 cm",
+      "B. 至少 3 cm",
+      "C. 至少 4 cm、小于 6 cm",
+      "D. 至少 5 cm、小于 6 cm",
+      "E. 至少 6 cm"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "成人胸外按压深度推荐 5-6 cm，过浅无效，过深增加损伤。",
+    "knowledgeIds": [
+      "kp-emergency-cpr"
+    ]
+  },
+  {
+    "id": 156,
+    "category": "急诊医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "成人按压频率应以多少为宜？",
+    "options": [
+      "A. 60 次/分",
+      "B. 80 次/分",
+      "C. 100 次/分",
+      "D. ≥100 次/分",
+      "E. 100-120 次/分"
+    ],
+    "answer": [
+      "E"
+    ],
+    "explanation": "高质量 CPR 推荐频率 100-120 次/分。",
+    "knowledgeIds": [
+      "kp-emergency-cpr"
+    ]
+  },
+  {
+    "id": 157,
+    "category": "急诊医学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪项不是恶性胸痛？",
+    "options": [
+      "A. 主动脉夹层",
+      "B. 急性心梗",
+      "C. 肋间神经痛",
+      "D. 肺栓塞",
+      "E. 张力性气胸"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "恶性胸痛指可能迅速危及生命的胸痛，肋间神经痛通常不属于此类。",
+    "knowledgeIds": [
+      "kp-emergency-chest-pain"
+    ]
+  },
+  {
+    "id": 158,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "中毒定义。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "毒物进入人体后，与机体相互作用，引起组织器官功能损害甚至危及生命的病理过程。",
+    "explanation": "参考答案：毒物进入人体后，与机体相互作用，引起组织器官功能损害甚至危及生命的病理过程。；解析：关键是“毒物暴露”和“机体损害”。",
+    "knowledgeIds": [
+      "kp-emergency-poison"
+    ]
+  },
+  {
+    "id": 159,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "心脏骤停定义。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "心脏泵血功能突然停止，导致有效循环中断，出现意识丧失、呼吸停止或异常、大动脉搏动消失等。",
+    "explanation": "参考答案：心脏泵血功能突然停止，导致有效循环中断，出现意识丧失、呼吸停止或异常、大动脉搏动消失等。；解析：心脏骤停需立即 CPR 和除颤评估。",
+    "knowledgeIds": [
+      "kp-emergency-cpr",
+      "kp-emergency-arrest"
+    ]
+  },
+  {
+    "id": 160,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "初级心肺复苏即基础生命支持的基本步骤？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "确认安全，判断意识和呼吸，呼救取 AED，检查脉搏，胸外按压，开放气道，人工呼吸，AED 除颤，持续循环评估。",
+    "explanation": "参考答案：确认安全，判断意识和呼吸，呼救取 AED，检查脉搏，胸外按压，开放气道，人工呼吸，AED 除颤，持续循环评估。；解析：成人 BLS 重点是 C-A-B，即先按压。",
+    "knowledgeIds": [
+      "kp-emergency-cpr",
+      "kp-emergency-arrest"
+    ]
+  },
+  {
+    "id": 161,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "心肺复苏定义？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "对心脏骤停患者采取胸外按压、开放气道、人工通气、除颤和高级生命支持等措施，以恢复自主循环和呼吸的抢救过程。",
+    "explanation": "参考答案：对心脏骤停患者采取胸外按压、开放气道、人工通气、除颤和高级生命支持等措施，以恢复自主循环和呼吸的抢救过程。；解析：CPR 目标是恢复循环、保护脑功能。",
+    "knowledgeIds": [
+      "kp-emergency-cpr",
+      "kp-emergency-arrest"
+    ]
+  },
+  {
+    "id": 162,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "中毒时清除体内尚未吸收的毒物的治疗方法有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "脱离毒源，脱去污染衣物，清洗皮肤和黏膜，催吐或洗胃（严格掌握适应证），活性炭吸附，导泻，全肠灌洗等。",
+    "explanation": "参考答案：脱离毒源，脱去污染衣物，清洗皮肤和黏膜，催吐或洗胃（严格掌握适应证），活性炭吸附，导泻，全肠灌洗等。；解析：处理需根据毒物种类、进入途径和中毒时间选择。",
+    "knowledgeIds": [
+      "kp-emergency-poison"
+    ]
+  },
+  {
+    "id": 163,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "中毒的治疗原则是什么？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "立即脱离毒源，维持气道、呼吸、循环，清除未吸收毒物，促进已吸收毒物排出，应用特效解毒剂，对症支持和监护并发症。",
+    "explanation": "参考答案：立即脱离毒源，维持气道、呼吸、循环，清除未吸收毒物，促进已吸收毒物排出，应用特效解毒剂，对症支持和监护并发症。；解析：中毒救治先保命，再去毒和解毒。",
+    "knowledgeIds": [
+      "kp-emergency-poison"
+    ]
+  },
+  {
+    "id": 164,
+    "category": "急诊医学主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "心脏骤停的临床表现？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "意识突然丧失，大动脉搏动消失，呼吸停止或叹息样呼吸，瞳孔散大，面色苍白或发绀，心音消失。",
+    "explanation": "参考答案：意识突然丧失，大动脉搏动消失，呼吸停止或叹息样呼吸，瞳孔散大，面色苍白或发绀，心音消失。；解析：现场判断不应耗时过长，发现无反应无正常呼吸即启动急救。",
+    "knowledgeIds": [
+      "kp-emergency-arrest"
+    ]
+  },
+  {
+    "id": 165,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪个器官不属于消化道？",
+    "options": [
+      "A. 口腔",
+      "B. 食管",
+      "C. 肝脏",
+      "D. 胃"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "消化道包括口腔、咽、食管、胃、小肠、大肠等；肝脏属于消化腺，不属于消化道。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 166,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "single",
+    "kind": "choice",
+    "question": "食物消化和吸收的主要部位是：",
+    "options": [
+      "A. 胃",
+      "B. 口腔",
+      "C. 大肠",
+      "D. 小肠"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "小肠是食物消化和营养物质吸收的主要场所。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 167,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "single",
+    "kind": "choice",
+    "question": "胆囊的主要功能是：",
+    "options": [
+      "A. 分泌胆汁",
+      "B. 储存和浓缩胆汁",
+      "C. 消化食物",
+      "D. 分泌胰液"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "胆汁由肝细胞生成，胆囊主要负责储存、浓缩和排出胆汁。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 168,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪个结构防止食物反流进入食管？",
+    "options": [
+      "A. 幽门括约肌",
+      "B. 食管下括约肌",
+      "C. 回盲瓣",
+      "D. 肛门括约肌"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "食管下括约肌位于食管与胃交界处，可防止胃内容物反流入食管。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 169,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "single",
+    "kind": "choice",
+    "question": "大肠的主要功能是：",
+    "options": [
+      "A. 消化脂肪",
+      "B. 吸收水分和无机盐",
+      "C. 分泌胰岛素",
+      "D. 产生胆汁"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "大肠主要吸收水分和无机盐，并形成、储存和排出粪便。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 170,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述消化系统的组成。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "消化系统由消化管和消化腺组成。消化管包括口腔、咽、食管、胃、小肠、大肠、直肠和肛管；消化腺包括唾液腺、肝、胆囊、胰腺及胃肠腺等。",
+    "explanation": "参考答案：消化系统由消化管和消化腺组成。消化管包括口腔、咽、食管、胃、小肠、大肠、直肠和肛管；消化腺包括唾液腺、肝、胆囊、胰腺及胃肠腺等。；解析：消化管负责食物通过和消化吸收，消化腺分泌消化液。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 171,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "short",
+    "question": "肝脏的主要功能。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "代谢功能、胆汁生成和排泄、解毒功能、合成功能（白蛋白、凝血因子等）、免疫防御、储存糖原和维生素、调节血容量等。",
+    "explanation": "参考答案：代谢功能、胆汁生成和排泄、解毒功能、合成功能（白蛋白、凝血因子等）、免疫防御、储存糖原和维生素、调节血容量等。；解析：肝功能异常可表现为黄疸、凝血障碍、低蛋白血症和代谢紊乱。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 172,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性阑尾炎的临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "转移性右下腹痛、恶心呕吐、发热、右下腹麦氏点压痛、反跳痛和肌紧张，白细胞和中性粒细胞升高。",
+    "explanation": "参考答案：转移性右下腹痛、恶心呕吐、发热、右下腹麦氏点压痛、反跳痛和肌紧张，白细胞和中性粒细胞升高。；解析：转移性右下腹痛是典型表现。",
+    "knowledgeIds": [
+      "kp-surg-appendix-pancreatitis"
+    ]
+  },
+  {
+    "id": 173,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "short",
+    "question": "胆囊的功能。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "储存、浓缩和排出胆汁，进食尤其脂肪餐后收缩排胆，帮助脂肪消化吸收。",
+    "explanation": "参考答案：储存、浓缩和排出胆汁，进食尤其脂肪餐后收缩排胆，帮助脂肪消化吸收。；解析：胆囊不产生胆汁，胆汁由肝细胞生成。",
+    "knowledgeIds": [
+      "kp-surg-digest-basic"
+    ]
+  },
+  {
+    "id": 174,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性胰腺炎的临床表现。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "持续性上腹痛，可向腰背部放射，恶心呕吐，腹胀，发热，血尿淀粉酶或脂肪酶升高，重症可出现休克、呼吸衰竭等。",
+    "explanation": "参考答案：持续性上腹痛，可向腰背部放射，恶心呕吐，腹胀，发热，血尿淀粉酶或脂肪酶升高，重症可出现休克、呼吸衰竭等。；解析：脂肪酶升高对诊断更具特异性。",
+    "knowledgeIds": [
+      "kp-surg-appendix-pancreatitis"
+    ]
+  },
+  {
+    "id": 175,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试简述肝细胞癌的临床表现及治疗方法。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "临床表现包括肝区疼痛、乏力、消瘦、食欲减退、腹胀、黄疸、腹水、肝大，部分由 AFP 升高或影像筛查发现。治疗包括肝切除、肝移植、局部消融、介入治疗（TACE）、靶向治疗、免疫治疗、放疗及姑息支持。",
+    "explanation": "参考答案：临床表现包括肝区疼痛、乏力、消瘦、食欲减退、腹胀、黄疸、腹水、肝大，部分由 AFP 升高或影像筛查发现。治疗包括肝切除、肝移植、局部消融、介入治疗（TACE）、靶向治疗、免疫治疗、放疗及姑息支持。；解析：早期肝癌可无明显症状，高危人群筛查很重要。",
+    "knowledgeIds": [
+      "kp-surg-hcc"
+    ]
+  },
+  {
+    "id": 176,
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试简述急性胰腺炎的治疗要点及治疗方法。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "禁食、胃肠减压（必要时）、补液复苏、镇痛、抑酸和营养支持，监测并纠正电解质和器官功能障碍；胆源性胰腺炎需处理胆道梗阻，感染坏死时使用抗菌药物并考虑介入或手术引流。",
+    "explanation": "参考答案：禁食、胃肠减压（必要时）、补液复苏、镇痛、抑酸和营养支持，监测并纠正电解质和器官功能障碍；胆源性胰腺炎需处理胆道梗阻，感染坏死时使用抗菌药物并考虑介入或手术引流。；解析：治疗重点是支持治疗、病因处理和重症并发症管理。",
+    "knowledgeIds": [
+      "kp-surg-appendix-pancreatitis"
+    ]
+  },
+  {
+    "id": 177,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于黄疸，下列说法正确的是：",
+    "options": [
+      "A. 皮肤眼睛发黄就是黄疸，多和胆红素代谢异常有关",
+      "B. 黄疸一定是肝脏出了大问题",
+      "C. 黄疸只会出现在成年人身上",
+      "D. 黄疸和大小便颜色无关"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "黄疸是胆红素代谢异常导致皮肤、巩膜等黄染的表现；病因不一定都在肝脏，也可见于溶血或胆道梗阻，并且可影响尿便颜色。",
+    "knowledgeIds": [
+      "kp-symptom-jaundice-pain"
+    ]
+  },
+  {
+    "id": 178,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "呕吐的病因分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "反射性呕吐、中枢性呕吐、前庭障碍性呕吐、精神性呕吐、代谢/药物性呕吐等。",
+    "explanation": "参考答案：反射性呕吐、中枢性呕吐、前庭障碍性呕吐、精神性呕吐、代谢/药物性呕吐等。；解析：分类依据呕吐反射的触发部位和机制。",
+    "knowledgeIds": [
+      "kp-symptom-vomit-constipation"
+    ]
+  },
+  {
+    "id": 179,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "便秘的病因分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "功能性便秘、器质性便秘、药物性便秘、内分泌代谢性便秘、神经系统疾病相关便秘等。",
+    "explanation": "参考答案：功能性便秘、器质性便秘、药物性便秘、内分泌代谢性便秘、神经系统疾病相关便秘等。；解析：临床需警惕肠梗阻、肿瘤等器质性原因。",
+    "knowledgeIds": [
+      "kp-symptom-vomit-constipation"
+    ]
+  },
+  {
+    "id": 180,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "黄疸的病因分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "溶血性黄疸、肝细胞性黄疸、胆汁淤积性/梗阻性黄疸。",
+    "explanation": "参考答案：溶血性黄疸、肝细胞性黄疸、胆汁淤积性/梗阻性黄疸。；解析：按胆红素生成过多、肝细胞处理障碍、胆汁排泄受阻分类。",
+    "knowledgeIds": [
+      "kp-symptom-jaundice-pain"
+    ]
+  },
+  {
+    "id": 181,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "腹痛按机制的分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "内脏性腹痛、躯体性腹痛、牵涉痛。",
+    "explanation": "参考答案：内脏性腹痛、躯体性腹痛、牵涉痛。；解析：内脏痛定位不清，躯体痛定位明确，牵涉痛出现在远离病变的体表区域。",
+    "knowledgeIds": [
+      "kp-symptom-jaundice-pain"
+    ]
+  },
+  {
+    "id": 182,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "功能性便秘的病因？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "膳食纤维摄入不足、饮水少、运动少、排便习惯不良、精神心理因素、肠动力异常、盆底功能障碍等。",
+    "explanation": "参考答案：膳食纤维摄入不足、饮水少、运动少、排便习惯不良、精神心理因素、肠动力异常、盆底功能障碍等。；解析：功能性便秘无明确器质性病变，但可明显影响生活质量。",
+    "knowledgeIds": [
+      "kp-symptom-vomit-constipation"
+    ]
+  },
+  {
+    "id": 183,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "腹泻按发病机制分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "分泌性腹泻、渗透性腹泻、渗出性腹泻、动力性腹泻、吸收不良性腹泻。",
+    "explanation": "参考答案：分泌性腹泻、渗透性腹泻、渗出性腹泻、动力性腹泻、吸收不良性腹泻。；解析：不同机制对应不同病因和处理方式。",
+    "knowledgeIds": [
+      "kp-symptom-diarrhea-dysphagia"
+    ]
+  },
+  {
+    "id": 184,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "吞咽困难的病因分类？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "口咽性吞咽困难、食管性吞咽困难；也可分为机械性梗阻和运动功能障碍。",
+    "explanation": "参考答案：口咽性吞咽困难、食管性吞咽困难；也可分为机械性梗阻和运动功能障碍。；解析：进行性加重需警惕食管癌等器质性狭窄。",
+    "knowledgeIds": [
+      "kp-symptom-diarrhea-dysphagia"
+    ]
+  },
+  {
+    "id": 185,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "急性阑尾炎的腹痛位置？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "典型为转移性右下腹痛，最终疼痛和压痛位于右下腹麦氏点附近。",
+    "explanation": "参考答案：典型为转移性右下腹痛，最终疼痛和压痛位于右下腹麦氏点附近。；解析：早期脐周痛为内脏痛，后期右下腹痛为壁腹膜受刺激。",
+    "knowledgeIds": [
+      "kp-symptom-jaundice-pain"
+    ]
+  },
+  {
+    "id": 186,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "胆汁淤积性黄疸的大便颜色？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "陶土色或灰白色大便。",
+    "explanation": "参考答案：陶土色或灰白色大便。；解析：胆汁不能进入肠道，粪胆原减少导致大便变浅。",
+    "knowledgeIds": [
+      "kp-symptom-jaundice-pain"
+    ]
+  },
+  {
+    "id": 187,
+    "category": "症状学主题复习题：消化系统症状",
+    "type": "subjective",
+    "kind": "short",
+    "question": "反射性呕吐、中枢性呕吐的病因？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "反射性呕吐常见于胃肠道疾病、肝胆胰疾病、腹膜刺激、泌尿生殖系统疾病等；中枢性呕吐常见于颅内压增高、脑炎脑膜炎、脑血管病、颅脑外伤、药物或毒物刺激呕吐中枢等。",
+    "explanation": "参考答案：反射性呕吐常见于胃肠道疾病、肝胆胰疾病、腹膜刺激、泌尿生殖系统疾病等；中枢性呕吐常见于颅内压增高、脑炎脑膜炎、脑血管病、颅脑外伤、药物或毒物刺激呕吐中枢等。；解析：中枢性呕吐可呈喷射性，常伴头痛、意识或神经系统体征。",
+    "knowledgeIds": [
+      "kp-symptom-vomit-constipation"
+    ]
+  },
+  {
+    "id": 188,
+    "category": "物理诊断学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪种胸痛特征高度提示急性心肌梗死？",
+    "options": [
+      "A. 撕裂样胸痛，向背部放射",
+      "B. 压榨样胸痛，含服硝酸酯类不缓解",
+      "C. 烧灼样胸痛，进食后加重",
+      "D. 刀割样胸痛，沿肋间神经分布",
+      "E. 阵发性刺痛，与呼吸、体位相关"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "心梗典型为持续压榨样胸痛，休息或硝酸甘油不缓解。",
+    "knowledgeIds": [
+      "kp-physical-chest-palpit"
+    ]
+  },
+  {
+    "id": 189,
+    "category": "物理诊断学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "心悸伴晕厥或抽搐，最可能的病因是？",
+    "options": [
+      "A. 心脏神经症",
+      "B. 高血压性心脏病",
+      "C. 高度房室传导阻滞",
+      "D. 缺铁性贫血",
+      "E. 阵发性室上性心动过速"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "心悸伴晕厥/抽搐提示严重心律失常导致脑供血不足，高度房室传导阻滞是重要原因。",
+    "knowledgeIds": [
+      "kp-physical-chest-palpit"
+    ]
+  },
+  {
+    "id": 190,
+    "category": "物理诊断学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "下列哪种痰的颜色提示肺炎克雷伯杆菌感染？",
+    "options": [
+      "A. 铁锈色痰",
+      "B. 棕红色胶冻样痰",
+      "C. 金黄色痰",
+      "D. 粉红色泡沫痰",
+      "E. 白色黏液泡沫痰"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "肺炎克雷伯杆菌肺炎典型为砖红色或棕红色胶冻样痰。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 191,
+    "category": "物理诊断学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "夜间阵发性呼吸困难最常见的病因是？",
+    "options": [
+      "A. 支气管哮喘",
+      "B. 左心衰竭",
+      "C. 自发性气胸",
+      "D. 慢性阻塞性肺疾病",
+      "E. 胸腔积液"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "夜间平卧回心血量增加，左心衰患者易出现肺淤血加重和阵发性呼吸困难。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 192,
+    "category": "物理诊断学主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "直径 3-5 mm 的皮肤黏膜出血点，按压不褪色，该表现为？",
+    "options": [
+      "A. 瘀点",
+      "B. 紫癜",
+      "C. 瘀斑",
+      "D. 皮下血肿",
+      "E. 荨麻疹"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "皮下出血直径 <2 mm 为瘀点，3-5 mm 为紫癜，>5 mm 为瘀斑。",
+    "knowledgeIds": [
+      "kp-physical-bleeding-fever"
+    ]
+  },
+  {
+    "id": 193,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "皮肤黏膜出血的三大常见病因？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "血管壁异常、血小板数量或功能异常、凝血功能障碍。",
+    "explanation": "参考答案：血管壁异常、血小板数量或功能异常、凝血功能障碍。；解析：出血性疾病鉴别通常围绕这三类机制。",
+    "knowledgeIds": [
+      "kp-physical-chest-palpit"
+    ]
+  },
+  {
+    "id": 194,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "咳嗽按性质可分为哪两类？各自常见病因有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "干性咳嗽和湿性咳嗽。干咳常见于急性咽喉炎、支气管炎早期、胸膜炎、间质性肺病等；湿咳常见于肺炎、慢性支气管炎、支气管扩张、肺脓肿等。",
+    "explanation": "参考答案：干性咳嗽和湿性咳嗽。干咳常见于急性咽喉炎、支气管炎早期、胸膜炎、间质性肺病等；湿咳常见于肺炎、慢性支气管炎、支气管扩张、肺脓肿等。；解析：有痰提示气道分泌物增多或感染炎症。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 195,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "呼吸困难的常见病因？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "呼吸系统疾病、循环系统疾病、中毒或代谢性酸中毒、血液病、神经精神因素等。",
+    "explanation": "参考答案：呼吸系统疾病、循环系统疾病、中毒或代谢性酸中毒、血液病、神经精神因素等。；解析：呼吸困难不只来自肺，也可来自心衰、贫血和酸中毒。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 196,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述心悸的三大常见病因分类。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "心律失常，心脏搏动增强或心输出量增加，心脏神经症/精神心理因素。",
+    "explanation": "参考答案：心律失常，心脏搏动增强或心输出量增加，心脏神经症/精神心理因素。；解析：心悸需结合脉率、节律、诱因和伴随症状判断危险程度。",
+    "knowledgeIds": [
+      "kp-physical-chest-palpit"
+    ]
+  },
+  {
+    "id": 197,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "发绀的定义及常见特征性表现部位有哪些？",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "发绀是血液中还原血红蛋白增多或异常血红蛋白导致皮肤黏膜呈青紫色，常见于口唇、舌、颊黏膜、鼻尖、耳垂、甲床等。",
+    "explanation": "参考答案：发绀是血液中还原血红蛋白增多或异常血红蛋白导致皮肤黏膜呈青紫色，常见于口唇、舌、颊黏膜、鼻尖、耳垂、甲床等。；解析：中心性发绀以舌和口腔黏膜明显，周围性发绀多见于肢端。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 198,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "论述发热的常见热型及各型特点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "稽留热为体温持续高，日差小于 1℃；弛张热为高热且日差大于 2℃，最低仍高于正常；间歇热为高热期与无热期交替；波状热为体温逐渐升高后逐渐下降，反复波动；回归热为高热持续数日后退热，间隔后再发；不规则热为热型无明显规律。",
+    "explanation": "参考答案：稽留热为体温持续高，日差小于 1℃；弛张热为高热且日差大于 2℃，最低仍高于正常；间歇热为高热期与无热期交替；波状热为体温逐渐升高后逐渐下降，反复波动；回归热为高热持续数日后退热，间隔后再发；不规则热为热型无明显规律。；解析：热型可提示病因，但不能单独确诊。",
+    "knowledgeIds": [
+      "kp-physical-bleeding-fever"
+    ]
+  },
+  {
+    "id": 199,
+    "category": "物理诊断学主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述中心性发绀与周围性发绀的核心鉴别要点。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "中心性发绀由动脉血氧饱和度降低引起，舌、口唇、黏膜和全身皮肤均可发绀，局部加温不改善；周围性发绀由外周循环淤滞或寒冷导致，常见于肢端，局部加温或按摩后可减轻。",
+    "explanation": "参考答案：中心性发绀由动脉血氧饱和度降低引起，舌、口唇、黏膜和全身皮肤均可发绀，局部加温不改善；周围性发绀由外周循环淤滞或寒冷导致，常见于肢端，局部加温或按摩后可减轻。；解析：中心性提示氧合问题，周围性提示外周血流问题。",
+    "knowledgeIds": [
+      "kp-physical-resp-cyanosis"
+    ]
+  },
+  {
+    "id": 200,
+    "category": "儿科疾病概述主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于小儿生长发育规律，下列说法错误的是：",
+    "options": [
+      "A. 生长发育是连续的、有阶段性的过程",
+      "B. 神经系统发育最晚，青春期才迅速发育",
+      "C. 淋巴系统在儿童期迅速生长，青春期前达高峰",
+      "D. 生长发育存在个体差异"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "神经系统发育较早，婴幼儿期和儿童早期发育迅速，并非青春期才迅速发育。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 201,
+    "category": "儿科疾病概述主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "新生儿缺氧缺血性脑病（HIE）诊断标准中，下列哪项不是必备条件？",
+    "options": [
+      "A. 有明确胎儿宫内窘迫的产科病史",
+      "B. 出生时重度窒息",
+      "C. 出生后 24 小时内出现黄疸",
+      "D. 出现神经系统症状"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "HIE 诊断重点是围生期缺氧窒息史、出生后神经系统异常及相关检查；黄疸不是 HIE 的必备诊断条件。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 202,
+    "category": "儿科疾病概述主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "关于新生儿生理性黄疸，正确的是：",
+    "options": [
+      "A. 生后 24 小时内出现",
+      "B. 足月儿黄疸持续超过 2 周",
+      "C. 每日血清胆红素升高 >85 μmol/L",
+      "D. 足月儿生后 2-3 天出现，5-7 天消退"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "生理性黄疸多在生后 2-3 天出现，程度较轻，足月儿一般 2 周内消退；24 小时内出现、上升过快或持续过久提示病理性黄疸。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 203,
+    "category": "儿科疾病概述主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "营养性维生素 D 缺乏性佝偻病的主要病因是：",
+    "options": [
+      "A. 钙摄入不足",
+      "B. 日照不足",
+      "C. 甲状旁腺功能亢进",
+      "D. 磷摄入过多"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "日照不足使皮肤合成维生素 D 减少，是营养性维生素 D 缺乏性佝偻病的重要原因。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 204,
+    "category": "儿科疾病概述主题复习题",
+    "type": "single",
+    "kind": "choice",
+    "question": "苯丙酮尿症（PKU）的遗传方式是：",
+    "options": [
+      "A. 常染色体显性遗传",
+      "B. 常染色体隐性遗传",
+      "C. X 连锁隐性遗传",
+      "D. 线粒体遗传"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "经典型 PKU 多由苯丙氨酸羟化酶缺陷导致，属于常染色体隐性遗传病。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 205,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述小儿生长发育的一般规律。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "生长发育是连续而有阶段性的过程；各系统发育速度不均衡；遵循由上到下、由近到远、由粗到细、由低级到高级、由简单到复杂的规律；存在明显个体差异。",
+    "explanation": "参考答案：生长发育是连续而有阶段性的过程；各系统发育速度不均衡；遵循由上到下、由近到远、由粗到细、由低级到高级、由简单到复杂的规律；存在明显个体差异。；解析：小儿不是成人缩小版，生长发育规律决定儿科评估需结合年龄阶段判断。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 206,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述新生儿病理性黄疸的诊断标准。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "生后 24 小时内出现黄疸；血清胆红素升高过快或程度过重；黄疸持续时间过长（足月儿超过 2 周、早产儿超过 4 周）；黄疸退而复现；结合胆红素升高等。",
+    "explanation": "参考答案：生后 24 小时内出现黄疸；血清胆红素升高过快或程度过重；黄疸持续时间过长（足月儿超过 2 周、早产儿超过 4 周）；黄疸退而复现；结合胆红素升高等。；解析：判断病理性黄疸主要看出现时间、升高速度、程度、持续时间和胆红素类型。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 207,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述新生儿缺氧缺血性脑病（HIE）的治疗原则。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "维持通气、氧合和循环稳定，纠正酸中毒和低血糖等内环境紊乱；控制惊厥和脑水肿；符合条件者早期进行亚低温治疗；加强监测、营养支持和后期康复随访。",
+    "explanation": "参考答案：维持通气、氧合和循环稳定，纠正酸中毒和低血糖等内环境紊乱；控制惊厥和脑水肿；符合条件者早期进行亚低温治疗；加强监测、营养支持和后期康复随访。；解析：HIE 治疗重点是减少继发性脑损伤并改善远期神经发育结局。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 208,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述维生素 D 在体内主要作用。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "促进肠道钙、磷吸收，促进骨骼矿化和生长发育，参与维持血钙血磷稳定，并与甲状旁腺激素共同调节钙磷代谢。",
+    "explanation": "参考答案：促进肠道钙、磷吸收，促进骨骼矿化和生长发育，参与维持血钙血磷稳定，并与甲状旁腺激素共同调节钙磷代谢。；解析：维生素 D 缺乏会导致钙磷代谢异常和骨矿化障碍。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 209,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "short",
+    "question": "简述苯丙酮尿症（PKU）的病因。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "PKU 多因苯丙氨酸羟化酶基因缺陷，使苯丙氨酸不能正常转化为酪氨酸，导致苯丙氨酸及其代谢产物蓄积；少数与四氢生物蝶呤（BH4）代谢缺陷有关。",
+    "explanation": "参考答案：PKU 多因苯丙氨酸羟化酶基因缺陷，使苯丙氨酸不能正常转化为酪氨酸，导致苯丙氨酸及其代谢产物蓄积；少数与四氢生物蝶呤（BH4）代谢缺陷有关。；解析：课件强调需通过基因分析等鉴别经典 PKU 与 BH4 缺乏症。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 210,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试述先天性心脏病的分类及各类型的特点，并各举一种代表疾病。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "先天性心脏病可分为左向右分流型、右向左分流型和无分流型。左向右分流型早期多无青紫，肺血增多，长期可发生肺动脉高压，代表疾病如房间隔缺损、室间隔缺损、动脉导管未闭。右向左分流型常有青紫、缺氧发作和杵状指等，代表疾病如法洛四联症。无分流型主要表现为血流梗阻或瓣膜/大血管狭窄，一般无明显青紫，代表疾病如肺动脉狭窄、主动脉缩窄。",
+    "explanation": "参考答案：先天性心脏病可分为左向右分流型、右向左分流型和无分流型。左向右分流型早期多无青紫，肺血增多，长期可发生肺动脉高压，代表疾病如房间隔缺损、室间隔缺损、动脉导管未闭。右向左分流型常有青紫、缺氧发作和杵状指等，代表疾病如法洛四联症。无分流型主要表现为血流梗阻或瓣膜/大血管狭窄，一般无明显青紫，代表疾病如肺动脉狭窄、主动脉缩窄。；解析：分类核心是血流分流方向及是否造成青紫、肺血流改变和梗阻表现。",
+    "knowledgeIds": []
+  },
+  {
+    "id": 211,
+    "category": "儿科疾病概述主题复习题",
+    "type": "subjective",
+    "kind": "essay",
+    "question": "试述生理性黄疸和病理性黄疸的区别。",
+    "options": [
+      "已掌握，可标记答对",
+      "不确定，先看解析",
+      "未掌握，标记答错",
+      "稍后再练"
+    ],
+    "answer": "生理性黄疸多于生后 2-3 天出现，程度较轻，进展慢，足月儿一般 2 周内消退，患儿一般情况好。病理性黄疸可在生后 24 小时内出现，胆红素升高快、程度重，持续时间长或退而复现，可伴嗜睡、拒奶、肌张力异常等，结合胆红素升高或有溶血、感染、胆道疾病等病因时更支持病理性黄疸。",
+    "explanation": "参考答案：生理性黄疸多于生后 2-3 天出现，程度较轻，进展慢，足月儿一般 2 周内消退，患儿一般情况好。病理性黄疸可在生后 24 小时内出现，胆红素升高快、程度重，持续时间长或退而复现，可伴嗜睡、拒奶、肌张力异常等，结合胆红素升高或有溶血、感染、胆道疾病等病因时更支持病理性黄疸。；解析：鉴别重点是出现时间、胆红素水平和上升速度、持续时间、是否复发及有无伴随病因和神经系统风险。",
+    "knowledgeIds": []
+  }
+];
+    const KNOWLEDGE_POINTS = [
+  {
+    "id": "kp-rehab-goal",
+    "category": "康复医学主题复习题",
+    "title": "康复医学的目标与对象",
+    "tags": [
+      "康复",
+      "功能障碍",
+      "生活质量"
+    ],
+    "minute": 3,
+    "summary": "康复医学的目标不是单纯治愈疾病，而是改善功能、提高生活质量、促进回归家庭和社会。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "康复医学的目标不是单纯治愈疾病，而是改善功能、提高生活质量、促进回归家庭和社会。",
+          "对象包括功能障碍者、慢性病患者、老年人、亚健康和有功能受限风险的人群。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "核心任务是预防、评定和治疗功能障碍。",
+          "常见考法：问康复医学目的，错误选项通常是“治愈疾病为目的”。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "答题模板：康复是综合应用医学、教育、社会、职业和工程措施，帮助患者最大限度恢复或代偿功能。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "id": "kp-rehab-prevention",
+    "category": "康复医学主题复习题",
+    "title": "康复三级预防",
+    "tags": [
+      "一级预防",
+      "二级预防",
+      "三级预防"
+    ],
+    "minute": 3,
+    "summary": "三级预防可以按“防发生、防障碍、防加重”记。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "三级预防可以按“防发生、防障碍、防加重”记。",
+          "一级预防：预防病、伤、残发生。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "二级预防：早发现、早治疗、早康复，预防功能障碍。",
+          "三级预防：已出现障碍后积极康复，减少残疾和并发症。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题看到“最有效预防”多指一级预防。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      2,
+      10
+    ]
+  },
+  {
+    "id": "kp-rehab-assessment",
+    "category": "康复医学主题复习题",
+    "title": "康复评定与团队模式",
+    "tags": [
+      "康复评定",
+      "康复团队",
+      "康复医师"
+    ],
+    "minute": 3,
+    "summary": "康复评定决定目标和治疗方案，多学科团队协作是康复治疗的特点。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "康复评定决定目标和治疗方案，多学科团队协作是康复治疗的特点。",
+          "评定目的：明确障碍、分析原因、制定目标、指导治疗、评价疗效。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "团队成员包括康复医师、治疗师、护士、患者和家属。",
+          "康复医师通常是团队领队。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "简答题答评定目的时，按“明确问题-制定方案-评价效果”展开。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      4,
+      5,
+      9,
+      11
+    ]
+  },
+  {
+    "id": "kp-rehab-smart",
+    "category": "康复医学主题复习题",
+    "title": "智能康复设备评价",
+    "tags": [
+      "智能康复",
+      "辅助器具",
+      "康复工程"
+    ],
+    "minute": 3,
+    "summary": "智能康复设备是否成功，不能只看参数接近正常，更要看真实生活功能和生活质量。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "智能康复设备是否成功，不能只看参数接近正常，更要看真实生活功能和生活质量。",
+          "评定端：传感器、步态、肌电、压力平台。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "治疗端：机器人、VR、反馈训练、远程康复。",
+          "器具端：智能假肢、外骨骼、助行器、环境控制。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "论述题抓住“功能改善、安全、依从性、心理满足和生活质量”。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      11,
+      12
+    ]
+  },
+  {
+    "id": "kp-infect-chain",
+    "category": "传染性疾病主题复习题",
+    "title": "传染病流行三环节",
+    "tags": [
+      "传染源",
+      "传播途径",
+      "易感人群"
+    ],
+    "minute": 3,
+    "summary": "传染病流行必须有传染源、传播途径、易感人群三环节。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "传染病流行必须有传染源、传播途径、易感人群三环节。",
+          "控制传染源：发现、隔离、治疗患者。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "切断传播途径：消毒、隔离、灭媒、手卫生。",
+          "保护易感人群：疫苗、免疫、个人防护。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "简答题可直接按三环节分别写控制措施。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      13,
+      14,
+      16,
+      18,
+      22
+    ]
+  },
+  {
+    "id": "kp-infect-features",
+    "category": "传染性疾病主题复习题",
+    "title": "传染病基本特征与报告",
+    "tags": [
+      "基本特征",
+      "直报",
+      "分类"
+    ],
+    "minute": 3,
+    "summary": "传染病区别于普通疾病的关键是病原体和传播性。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "传染病区别于普通疾病的关键是病原体和传播性。",
+          "基本特征：病原体、传染性、流行病学特征、感染后免疫。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "法定传染病分甲、乙、丙类。",
+          "甲类及按甲类管理需快速报告，乙丙类通常 24 小时内报告。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "报告时间以现行规范为准，考试先抓“甲类最快”。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      14,
+      15
+    ]
+  },
+  {
+    "id": "kp-infect-aids-hepatitis",
+    "category": "传染性疾病主题复习题",
+    "title": "艾滋病与病毒性肝炎",
+    "tags": [
+      "HIV",
+      "艾滋病",
+      "肝炎"
+    ],
+    "minute": 3,
+    "summary": "HIV 主要经性、血液、母婴传播；肝炎传播途径按病毒类型区分。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "HIV 主要经性、血液、母婴传播；肝炎传播途径按病毒类型区分。",
+          "艾滋病分急性期、无症状期、艾滋病期。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "甲肝、戊肝多为粪-口传播。",
+          "乙肝、丙肝、丁肝多为血液、性接触、母婴传播。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "易错点：日常接触通常不传播 HIV。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      16,
+      17,
+      18,
+      19,
+      26
+    ]
+  },
+  {
+    "id": "kp-infect-stages",
+    "category": "传染性疾病主题复习题",
+    "title": "常见传染病临床分期",
+    "tags": [
+      "流脑",
+      "乙脑",
+      "霍乱",
+      "伤寒",
+      "菌痢"
+    ],
+    "minute": 3,
+    "summary": "分期题重在背关键词，不需要展开病理机制。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "分期题重在背关键词，不需要展开病理机制。",
+          "流脑普通型：上呼吸道感染期、败血症期、脑膜炎期、恢复期。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "乙脑：初期、极期、恢复期、后遗症期。",
+          "霍乱：泻吐期、脱水期、恢复期。",
+          "伤寒：初期、极期、缓解期、恢复期。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "菌痢普通型抓发热、腹痛、腹泻、里急后重、黏液脓血便。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      20,
+      21,
+      23,
+      24,
+      25,
+      26
+    ]
+  },
+  {
+    "id": "kp-bph-risk-symptom",
+    "category": "前列腺增生症主题补充复习题",
+    "title": "BPH 危险因素与早期症状",
+    "tags": [
+      "BPH",
+      "夜尿",
+      "高龄"
+    ],
+    "minute": 3,
+    "summary": "BPH 与高龄和有功能的睾丸密切相关，早期常见尿频、夜尿增多。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "BPH 与高龄和有功能的睾丸密切相关，早期常见尿频、夜尿增多。",
+          "储尿期症状：尿频、尿急、夜尿增多。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "排尿期症状：排尿困难、尿线变细、尿等待。",
+          "早期典型症状常考尿频和夜尿。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "看到“最主要危险因素”选高龄及雄激素环境。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      27,
+      28,
+      29,
+      30,
+      33,
+      34,
+      35
+    ]
+  },
+  {
+    "id": "kp-bph-mechanism",
+    "category": "前列腺增生症主题补充复习题",
+    "title": "BPH 排尿困难机制与检查",
+    "tags": [
+      "排尿困难",
+      "B超",
+      "IPSS"
+    ],
+    "minute": 3,
+    "summary": "BPH 排尿困难来自前列腺增生压迫尿道和膀胱出口梗阻。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "BPH 排尿困难来自前列腺增生压迫尿道和膀胱出口梗阻。",
+          "IPSS 用于评估下尿路症状严重程度。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "泌尿系 B 超简便，可看前列腺、残余尿、上尿路。",
+          "急性尿潴留需及时解除梗阻。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题问影像学首选，通常选泌尿系 B 超。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      27,
+      29,
+      31,
+      32,
+      36
+    ]
+  },
+  {
+    "id": "kp-bph-drug",
+    "category": "前列腺增生症主题补充复习题",
+    "title": "BPH 常用药物区别",
+    "tags": [
+      "α受体阻滞剂",
+      "5α还原酶抑制剂"
+    ],
+    "minute": 3,
+    "summary": "α受体阻滞剂快，5α还原酶抑制剂慢但可缩小腺体。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "α受体阻滞剂快，5α还原酶抑制剂慢但可缩小腺体。",
+          "α受体阻滞剂：松弛膀胱颈和前列腺平滑肌，改善排尿。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "5α还原酶抑制剂：长期使用可缩小前列腺体积。",
+          "两类药可联合用于中重度或体积较大者。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "坦索罗辛对应松弛平滑肌，非那雄胺对应缩小体积。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": []
+  },
+  {
+    "id": "kp-ra-pathology",
+    "category": "风湿免疫病主题复习题",
+    "title": "类风湿关节炎病理基础",
+    "tags": [
+      "RA",
+      "滑膜炎",
+      "血管翳"
+    ],
+    "minute": 3,
+    "summary": "RA 的基本病理改变是滑膜炎和血管翳形成，最终破坏软骨和骨。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "RA 的基本病理改变是滑膜炎和血管翳形成，最终破坏软骨和骨。",
+          "常见畸形：尺侧偏斜、天鹅颈、纽扣花、半脱位。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "功能分级按日常活动、自理、工作和娱乐受限程度划分。",
+          "治疗核心是 DMARDs 控制病情进展。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "RA 病变核心在滑膜，不是单纯关节疼痛。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      37,
+      40,
+      42,
+      43,
+      46
+    ]
+  },
+  {
+    "id": "kp-ra-drug",
+    "category": "风湿免疫病主题复习题",
+    "title": "RA 治疗药物与甲氨蝶呤",
+    "tags": [
+      "甲氨蝶呤",
+      "DMARDs"
+    ],
+    "minute": 3,
+    "summary": "甲氨蝶呤是 RA 治疗的基石和锚定药。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "甲氨蝶呤是 RA 治疗的基石和锚定药。",
+          "药物分 NSAIDs、糖皮质激素、传统合成 DMARDs、生物制剂、靶向合成 DMARDs。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "NSAIDs 和激素偏缓解症状。",
+          "DMARDs 控制病情进展。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "问“锚定药”直接答甲氨蝶呤。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      41,
+      43,
+      44
+    ]
+  },
+  {
+    "id": "kp-sle",
+    "category": "风湿免疫病主题复习题",
+    "title": "SLE 皮疹、抗体与活动性",
+    "tags": [
+      "SLE",
+      "狼疮",
+      "自身抗体"
+    ],
+    "minute": 3,
+    "summary": "SLE 常见蝶形红斑、光敏皮疹和多种自身抗体。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "SLE 常见蝶形红斑、光敏皮疹和多种自身抗体。",
+          "常见抗体：ANA、抗 dsDNA、抗 Sm、抗 SSA/SSB、抗磷脂抗体。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "活动性指标：抗 dsDNA 升高、补体 C3/C4 降低、尿异常加重。",
+          "1997 ACR 标准符合 4 项或以上支持分类。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "ANA 敏感性高，抗 dsDNA 和抗 Sm 特异性更高。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      38,
+      39,
+      44,
+      45,
+      47
+    ]
+  },
+  {
+    "id": "kp-neuro-stroke",
+    "category": "神经系统疾病主题复习题",
+    "title": "脑血管病分类与危险因素",
+    "tags": [
+      "脑血管病",
+      "卒中",
+      "危险因素"
+    ],
+    "minute": 3,
+    "summary": "脑血管病分缺血性和出血性，预防重点是控制可干预危险因素。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "脑血管病分缺血性和出血性，预防重点是控制可干预危险因素。",
+          "可干预因素：高血压、糖尿病、血脂异常、吸烟、房颤、肥胖、缺乏运动。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "脑出血常见部位：基底节区，尤其壳核。",
+          "三偏：偏瘫、偏身感觉障碍、同向偏盲。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "按“堵”和“破”理解缺血性与出血性。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      48,
+      49,
+      50,
+      51,
+      52
+    ]
+  },
+  {
+    "id": "kp-neuro-recanal",
+    "category": "神经系统疾病主题复习题",
+    "title": "缺血性卒中血管再通",
+    "tags": [
+      "溶栓",
+      "取栓",
+      "再通"
+    ],
+    "minute": 3,
+    "summary": "缺血性脑血管病急性期关键是时间窗内血管再通。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "缺血性脑血管病急性期关键是时间窗内血管再通。",
+          "再通方法：静脉溶栓、动脉溶栓、机械取栓、支架/成形。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "是否能做取决于时间窗、影像和禁忌证。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "答题时写“静脉溶栓 + 机械取栓”通常得分。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      52
+    ]
+  },
+  {
+    "id": "kp-neuro-degenerative",
+    "category": "神经系统疾病主题复习题",
+    "title": "癫痫、帕金森、AD、抑郁核心点",
+    "tags": [
+      "癫痫",
+      "帕金森",
+      "阿尔茨海默",
+      "抑郁"
+    ],
+    "minute": 3,
+    "summary": "这些题多考核心表现和关键词。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "这些题多考核心表现和关键词。",
+          "癫痫发作：局灶性、全面性、起始不明。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "帕金森运动症状：静止性震颤、运动迟缓、肌强直、姿势步态障碍。",
+          "AD 神经原纤维缠结主要成分：异常磷酸化 Tau。",
+          "抑郁核心症状：情绪低落、兴趣减退、精力下降。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "帕金森经典手术治疗是 DBS。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+    ]
+  },
+  {
+    "id": "kp-copd-diagnosis",
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "title": "COPD 诊断金标准",
+    "tags": [
+      "COPD",
+      "FEV1",
+      "FVC"
+    ],
+    "minute": 3,
+    "summary": "COPD 的诊断核心是肺功能，不是单纯咳嗽咳痰或胸片。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "COPD 的诊断核心是肺功能，不是单纯咳嗽咳痰或胸片。",
+          "支气管舒张剂后 FEV1/FVC < 70% 支持诊断。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "慢性咳嗽咳痰是重要线索但不能单独确诊。",
+          "TLC 降低不是 COPD 特征，肺气肿常有过度充气。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题问诊断依据，优先选肺功能指标。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      59,
+      60,
+      61
+    ]
+  },
+  {
+    "id": "kp-copd-treatment",
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "title": "COPD 急性加重与家庭氧疗",
+    "tags": [
+      "急性加重",
+      "氧疗",
+      "抗生素"
+    ],
+    "minute": 3,
+    "summary": "急性加重期治疗围绕扩张支气管、抗感染、短程激素、控制氧疗和通气支持。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "急性加重期治疗围绕扩张支气管、抗感染、短程激素、控制氧疗和通气支持。",
+          "脓痰增多伴呼吸困难加重可经验性抗生素。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "氧疗目标常为 SpO2 88%-92%。",
+          "家庭氧疗指征看 PaO2/SaO2 及肺心病等情况。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "急性加重期不常规选外科手术。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      60,
+      63,
+      68
+    ]
+  },
+  {
+    "id": "kp-resp-failure",
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "title": "呼吸衰竭分型与治疗原则",
+    "tags": [
+      "呼吸衰竭",
+      "PaO2",
+      "PaCO2"
+    ],
+    "minute": 3,
+    "summary": "呼吸衰竭按血气分 I 型和 II 型。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "呼吸衰竭按血气分 I 型和 II 型。",
+          "I 型：PaO2 <60，PaCO2 正常或降低。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "II 型：PaO2 <60 且 PaCO2 >50。",
+          "治疗先保持气道通畅、氧疗、改善通气、治疗原发病。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "气道不通畅时不能先给呼吸兴奋剂。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68
+    ]
+  },
+  {
+    "id": "kp-osa",
+    "category": "呼吸系统主题复习题：COPD、呼吸衰竭、睡眠呼吸暂停",
+    "title": "OSA 与 AHI",
+    "tags": [
+      "睡眠呼吸暂停",
+      "AHI"
+    ],
+    "minute": 3,
+    "summary": "AHI 是每小时睡眠中呼吸暂停和低通气次数，是 OSA 诊断和分级核心。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "AHI 是每小时睡眠中呼吸暂停和低通气次数，是 OSA 诊断和分级核心。",
+          "AHI ≥30 次/小时通常为重度。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "OSA 诊断需结合症状和睡眠监测。",
+          "症状包括打鼾、憋醒、白天嗜睡等。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "重度选项常伴 AHI >30 和明显低氧。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      69,
+      70,
+      71
+    ]
+  },
+  {
+    "id": "kp-renal-nephritis",
+    "category": "泌尿肾脏疾病主题复习题",
+    "title": "急慢性肾小球肾炎",
+    "tags": [
+      "肾小球肾炎",
+      "血尿",
+      "蛋白尿"
+    ],
+    "minute": 3,
+    "summary": "急性肾炎典型为血尿、水肿、高血压、少尿；慢性肾炎基本表现为蛋白尿、血尿、高血压、水肿。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "急性肾炎典型为血尿、水肿、高血压、少尿；慢性肾炎基本表现为蛋白尿、血尿、高血压、水肿。",
+          "急性肾炎常有感染后起病。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "贫血不是急性肾炎典型表现。",
+          "慢性肾炎可逐渐进展至慢性肾衰。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题注意区分肾炎综合征与肾病综合征。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      72,
+      73,
+      74,
+      76,
+      77,
+      78,
+      80,
+      83
+    ]
+  },
+  {
+    "id": "kp-renal-nephrotic",
+    "category": "泌尿肾脏疾病主题复习题",
+    "title": "肾病综合征诊断标准",
+    "tags": [
+      "肾病综合征",
+      "大量蛋白尿"
+    ],
+    "minute": 3,
+    "summary": "肾病综合征四联征中，大量蛋白尿和低白蛋白血症最关键。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "肾病综合征四联征中，大量蛋白尿和低白蛋白血症最关键。",
+          "大量蛋白尿常用标准 >3.5 g/d。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "还有水肿和高脂血症。",
+          "激素使用原则：足量、足疗程、缓慢减量、长期维持。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "简答题先写四联征，再强调必需条件。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      77,
+      82
+    ]
+  },
+  {
+    "id": "kp-renal-aki",
+    "category": "泌尿肾脏疾病主题复习题",
+    "title": "急性肾损伤与透析指征",
+    "tags": [
+      "AKI",
+      "透析",
+      "肾脏替代"
+    ],
+    "minute": 3,
+    "summary": "AKI 病因分肾前性、肾性、肾后性。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "AKI 病因分肾前性、肾性、肾后性。",
+          "肾前性：灌注不足。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "肾性：肾实质损害。",
+          "肾后性：尿路梗阻。",
+          "急诊透析指征可按 AEIOU 记。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "肾脏替代治疗包括血透、腹透、CRRT、肾移植。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      75,
+      79,
+      81
+    ]
+  },
+  {
+    "id": "kp-hema-ida",
+    "category": "血液系统疾病主题复习题",
+    "title": "缺铁性贫血诊断依据",
+    "tags": [
+      "缺铁性贫血",
+      "MCV",
+      "铁蛋白"
+    ],
+    "minute": 3,
+    "summary": "缺铁性贫血常见小细胞低色素，铁蛋白降低是关键证据。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "缺铁性贫血常见小细胞低色素，铁蛋白降低是关键证据。",
+          "表现：面色苍白、乏力、头晕、心悸气短。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "病因线索：月经过多、铁摄入不足、慢性失血。",
+          "实验室：Hb 低、MCV 低、血清铁低、铁蛋白低。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "病例题按临床表现、饮食/失血、体检、实验室四块答。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      84,
+      91,
+      92,
+      95,
+      97
+    ]
+  },
+  {
+    "id": "kp-hema-anemia",
+    "category": "血液系统疾病主题复习题",
+    "title": "贫血三大发病机制",
+    "tags": [
+      "贫血",
+      "失血",
+      "溶血"
+    ],
+    "minute": 3,
+    "summary": "贫血机制分生成减少、破坏过多和失血。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "贫血机制分生成减少、破坏过多和失血。",
+          "生成减少：缺铁、造血原料不足、骨髓病变。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "破坏过多：溶血。",
+          "失血：月经过多、消化道出血等。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "看到贫血机制题，先列三大类再举例。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      84,
+      85,
+      89,
+      90,
+      91,
+      92,
+      96,
+      97,
+      98
+    ]
+  },
+  {
+    "id": "kp-hema-leukemia",
+    "category": "血液系统疾病主题复习题",
+    "title": "白血病核心表现",
+    "tags": [
+      "白血病",
+      "原始细胞"
+    ],
+    "minute": 3,
+    "summary": "白血病是造血细胞恶性克隆性疾病，三大表现是贫血、感染发热、出血。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "白血病是造血细胞恶性克隆性疾病，三大表现是贫血、感染发热、出血。",
+          "急性与慢性主要看原始细胞比例和进展速度。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "骨髓原始细胞 >30% 高度提示急性白血病。",
+          "治疗先完善分型，再支持治疗和专科治疗。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "病例题抓 Hb 低、白细胞异常、血小板低、原始细胞增多。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      85,
+      87,
+      89,
+      90,
+      93,
+      96,
+      98
+    ]
+  },
+  {
+    "id": "kp-hema-bleeding-lymphoma",
+    "category": "血液系统疾病主题复习题",
+    "title": "出血性疾病与淋巴瘤关键词",
+    "tags": [
+      "ITP",
+      "淋巴瘤",
+      "R-S细胞"
+    ],
+    "minute": 3,
+    "summary": "出血性疾病按血管、血小板、凝血机制三类理解。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "出血性疾病按血管、血小板、凝血机制三类理解。",
+          "ITP 血小板减少、出血时间延长，凝血功能通常正常。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "淋巴瘤 B 症状：发热、盗汗、体重下降。",
+          "霍奇金淋巴瘤特征：R-S 细胞。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "皮肤黏膜出血多考虑血管或血小板问题。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      86,
+      88,
+      94
+    ]
+  },
+  {
+    "id": "kp-cardio-ami-angina",
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "title": "心绞痛与心肌梗死",
+    "tags": [
+      "心绞痛",
+      "心肌梗死",
+      "胸痛"
+    ],
+    "minute": 3,
+    "summary": "心绞痛短、可缓解；心梗痛更重、更久，硝酸甘油不易缓解。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "心绞痛短、可缓解；心梗痛更重、更久，硝酸甘油不易缓解。",
+          "心梗并发症：心律失常、心衰、休克、机械并发症、室壁瘤等。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "稳定型心绞痛常由劳累诱发，休息或硝酸甘油缓解。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "问疼痛区别，写持续时间、程度、诱因和硝酸甘油反应。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      100,
+      101,
+      102,
+      103,
+      105,
+      106,
+      107,
+      114
+    ]
+  },
+  {
+    "id": "kp-cardio-af",
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "title": "房颤与室早心电图",
+    "tags": [
+      "房颤",
+      "室性早搏",
+      "心电图"
+    ],
+    "minute": 3,
+    "summary": "房颤抓“三不一致”和 P 波消失，室早抓提前宽大畸形 QRS。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "房颤抓“三不一致”和 P 波消失，室早抓提前宽大畸形 QRS。",
+          "房颤听诊：心律绝对不齐、第一心音强弱不等、脉搏短绌。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "房颤 ECG：P 波消失，f 波，RR 绝对不齐。",
+          "室早：提前宽大 QRS、无相关 P 波、完全代偿间歇。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "心电图题先看节律规则和 QRS 宽窄。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      99,
+      104,
+      108
+    ]
+  },
+  {
+    "id": "kp-cardio-hf-htn",
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "title": "心衰与高血压用药",
+    "tags": [
+      "心衰",
+      "高血压",
+      "降压药"
+    ],
+    "minute": 3,
+    "summary": "左心衰偏肺淤血，右心衰偏体循环淤血。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "左心衰偏肺淤血，右心衰偏体循环淤血。",
+          "左心衰：劳力性呼吸困难、夜间阵发性呼吸困难、端坐呼吸。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "右心衰：颈静脉怒张、肝大、下肢水肿。",
+          "五大降压药：利尿剂、CCB、ACEI、ARB、β受体阻滞剂。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "心衰诱因常答感染、心律失常、缺血、输液过多、用药不规律。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      110,
+      111,
+      113
+    ]
+  },
+  {
+    "id": "kp-cardio-cpr",
+    "category": "循环系统主题复习题：冠心病、心律失常、休克、高血压、心衰与 CPR",
+    "title": "基本生命支持 CPR",
+    "tags": [
+      "CPR",
+      "心脏骤停",
+      "按压"
+    ],
+    "minute": 3,
+    "summary": "高质量 CPR 的核心是早识别、早呼救、早按压、早除颤。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "高质量 CPR 的核心是早识别、早呼救、早按压、早除颤。",
+          "成人按压部位：胸骨下半部。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "频率 100-120 次/分，深度 5-6 cm。",
+          "按压通气比 30:2。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "流程题按安全-判断-呼救/AED-按压-通气-除颤循环写。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      109,
+      112,
+      115
+    ]
+  },
+  {
+    "id": "kp-shock-core",
+    "category": "休克主题复习题",
+    "title": "休克本质与分类",
+    "tags": [
+      "休克",
+      "低灌注"
+    ],
+    "minute": 3,
+    "summary": "休克的本质是组织微循环灌注不足，不只是血压下降。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "休克的本质是组织微循环灌注不足，不只是血压下降。",
+          "分类：低血容量性、心源性、分布性、梗阻性。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "临床可存在混合性休克。",
+          "主要表现：意识改变、皮肤湿冷、尿少、乳酸升高。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题问最主要特征，选组织微循环灌流量锐减。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128
+    ]
+  },
+  {
+    "id": "kp-shock-monitor",
+    "category": "休克主题复习题",
+    "title": "休克监测",
+    "tags": [
+      "血流动力学",
+      "乳酸",
+      "尿量"
+    ],
+    "minute": 3,
+    "summary": "休克监测既看血压，也看组织灌注和治疗反应。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "休克监测既看血压，也看组织灌注和治疗反应。",
+          "一般监测：意识、皮肤、血压、心率、尿量。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "特殊监测：动脉压、CVP、心排量、乳酸、ScvO2、超声。",
+          "微循环可看毛细血管再充盈、皮肤花斑、尿量、乳酸。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "乳酸和尿量是组织灌注的重要线索。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      116,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128
+    ]
+  },
+  {
+    "id": "kp-shock-treatment",
+    "category": "休克主题复习题",
+    "title": "感染性休克与容量评估",
+    "tags": [
+      "感染性休克",
+      "容量评估"
+    ],
+    "minute": 3,
+    "summary": "感染性休克治疗是抗感染、复苏、血管活性药和器官支持。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "感染性休克治疗是抗感染、复苏、血管活性药和器官支持。",
+          "尽快控制感染源并使用抗菌药物。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "液体复苏后仍低压可用血管活性药。",
+          "低血容量休克评估容量状态要结合病史、尿量、乳酸、超声、被动抬腿等。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "烧伤创面感染高热伴休克，优先考虑感染性休克。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      117,
+      121,
+      122,
+      126,
+      128
+    ]
+  },
+  {
+    "id": "kp-mods-definition",
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "title": "MODS 定义与诱因",
+    "tags": [
+      "MODS",
+      "SIRS"
+    ],
+    "minute": 3,
+    "summary": "MODS 是急性严重打击后两个或两个以上器官功能障碍。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "MODS 是急性严重打击后两个或两个以上器官功能障碍。",
+          "常见诱因：脓毒症、严重创伤、大手术、休克、重症胰腺炎、烧伤。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "本质基础常与 SIRS、免疫紊乱和微循环障碍有关。",
+          "慢性终末期器官衰竭不等同于 MODS。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "定义题抓“急性打击 + 两个及以上器官”。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      129,
+      130,
+      131,
+      134,
+      135,
+      136,
+      137,
+      139,
+      140
+    ]
+  },
+  {
+    "id": "kp-mods-mechanism",
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "title": "MODS 发病机制与诊断",
+    "tags": [
+      "炎症",
+      "微循环",
+      "器官功能"
+    ],
+    "minute": 3,
+    "summary": "MODS 是炎症、凝血、微循环和免疫失衡共同造成的全身问题。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "MODS 是炎症、凝血、微循环和免疫失衡共同造成的全身问题。",
+          "机制：SIRS/CARS 失衡、炎症介质、内皮损伤、凝血紊乱、肠屏障损伤。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "诊断依据：严重诱因、多个器官功能障碍、临床和实验室支持。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "论述题按“炎症-微循环-免疫-器官损伤”展开。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      129,
+      130,
+      131,
+      135,
+      136,
+      137,
+      139,
+      140
+    ]
+  },
+  {
+    "id": "kp-mods-ards-ecmo",
+    "category": "多器官功能障碍综合征（MODS）主题复习题",
+    "title": "ARDS 与 ECMO",
+    "tags": [
+      "ARDS",
+      "ECMO"
+    ],
+    "minute": 3,
+    "summary": "ARDS 是非心源性高通透性肺水肿导致的顽固低氧。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "ARDS 是非心源性高通透性肺水肿导致的顽固低氧。",
+          "ARDS 要点：急性起病、低氧、双肺浸润、不能完全由心衰解释。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "ECMO 作用：替代部分或全部心肺功能。",
+          "MODS 治疗：病因控制和综合器官支持。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "ARDS 病理生理特征选高通透性肺水肿。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      132,
+      133,
+      138
+    ]
+  },
+  {
+    "id": "kp-digest-gastroenteritis",
+    "category": "消化系统疾病主题复习题（一）",
+    "title": "急性胃肠炎治疗原则",
+    "tags": [
+      "急性胃肠炎",
+      "补液"
+    ],
+    "minute": 3,
+    "summary": "急性胃肠炎治疗以补液和纠正电解质紊乱为核心，抗生素不常规使用。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "急性胃肠炎治疗以补液和纠正电解质紊乱为核心，抗生素不常规使用。",
+          "轻中度脱水首选口服补液盐。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "避免盲目止泻。",
+          "抗生素用于明确或高度怀疑细菌感染、重症或特殊人群。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题问错误治疗原则，多选“抗生素常规使用”。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      141,
+      146,
+      152
+    ]
+  },
+  {
+    "id": "kp-digest-cirrhosis",
+    "category": "消化系统疾病主题复习题（一）",
+    "title": "肝硬化失代偿与门静脉高压",
+    "tags": [
+      "肝硬化",
+      "腹水",
+      "门静脉高压"
+    ],
+    "minute": 3,
+    "summary": "肝硬化失代偿期最突出表现常是腹水。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "肝硬化失代偿期最突出表现常是腹水。",
+          "门静脉高压三大表现：脾大/脾亢、侧支循环开放、腹水。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "蜘蛛痣、肝掌提示慢性肝病。",
+          "移动性浊音阳性提示腹水。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "病例题看到乙肝病史 + 腹水体征，考虑肝硬化失代偿。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      142,
+      147,
+      151
+    ]
+  },
+  {
+    "id": "kp-digest-ibd-ulcer",
+    "category": "消化系统疾病主题复习题（一）",
+    "title": "UC/CD 与消化性溃疡",
+    "tags": [
+      "UC",
+      "CD",
+      "消化性溃疡"
+    ],
+    "minute": 3,
+    "summary": "UC 连续，CD 跳跃；消化性溃疡有慢性、周期性、节律性上腹痛。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "UC 连续，CD 跳跃；消化性溃疡有慢性、周期性、节律性上腹痛。",
+          "UC 多从直肠开始连续累及，可见铅管征。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "CD 节段跳跃，可见跳跃征、狭窄、瘘管。",
+          "溃疡并发症：出血、穿孔、幽门梗阻、癌变。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "突发剧烈腹痛、板状腹、肝浊音界消失提示穿孔。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      143,
+      144,
+      148,
+      150,
+      152
+    ]
+  },
+  {
+    "id": "kp-digest-acute-abdomen",
+    "category": "消化系统疾病主题复习题（一）",
+    "title": "急腹症五禁",
+    "tags": [
+      "急腹症",
+      "五禁"
+    ],
+    "minute": 3,
+    "summary": "急腹症未明确诊断前，不要做会掩盖或加重病情的处理。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "急腹症未明确诊断前，不要做会掩盖或加重病情的处理。",
+          "五禁：禁食、禁饮、禁灌肠、禁热敷、禁随意强镇痛。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "目的是保留体征、避免穿孔感染扩散。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "选择题问错误处理，常选使用强镇痛药。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      145,
+      149
+    ]
+  },
+  {
+    "id": "kp-emergency-cpr",
+    "category": "急诊医学主题复习题",
+    "title": "成人 CPR 关键参数",
+    "tags": [
+      "CPR",
+      "按压",
+      "复苏"
+    ],
+    "minute": 3,
+    "summary": "成人 CPR 按压深度 5-6 cm，频率 100-120 次/分，按压通气比 30:2。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "成人 CPR 按压深度 5-6 cm，频率 100-120 次/分，按压通气比 30:2。",
+          "复苏评估可看呼吸、心跳、肤色/循环。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "高质量按压要减少中断，保证胸廓回弹。",
+          "AED 到达后按提示除颤。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "单人或双人成年 CPR 都常用 30:2。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      153,
+      154,
+      155,
+      156,
+      159,
+      160,
+      161
+    ]
+  },
+  {
+    "id": "kp-emergency-chest-pain",
+    "category": "急诊医学主题复习题",
+    "title": "恶性胸痛识别",
+    "tags": [
+      "胸痛",
+      "心梗",
+      "夹层"
+    ],
+    "minute": 3,
+    "summary": "恶性胸痛指可能迅速危及生命的胸痛。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "恶性胸痛指可能迅速危及生命的胸痛。",
+          "包括主动脉夹层、急性心梗、肺栓塞、张力性气胸等。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "肋间神经痛通常不属于恶性胸痛。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "胸痛题先排除危及生命疾病。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      157
+    ]
+  },
+  {
+    "id": "kp-emergency-poison",
+    "category": "急诊医学主题复习题",
+    "title": "中毒定义与治疗原则",
+    "tags": [
+      "中毒",
+      "解毒"
+    ],
+    "minute": 3,
+    "summary": "中毒处理先脱离毒源和维持生命体征，再清除毒物和使用解毒剂。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "中毒处理先脱离毒源和维持生命体征，再清除毒物和使用解毒剂。",
+          "原则：脱离毒源、气道呼吸循环支持、清除未吸收毒物、促进排出、特效解毒、对症支持。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "清除未吸收毒物可包括清洗、活性炭、洗胃等，需掌握适应证。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "中毒急救顺序先保命，再去毒。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      158,
+      162,
+      163
+    ]
+  },
+  {
+    "id": "kp-emergency-arrest",
+    "category": "急诊医学主题复习题",
+    "title": "心脏骤停表现",
+    "tags": [
+      "心脏骤停",
+      "意识",
+      "大动脉"
+    ],
+    "minute": 3,
+    "summary": "心脏骤停表现为意识突然丧失、大动脉搏动消失、无正常呼吸。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "心脏骤停表现为意识突然丧失、大动脉搏动消失、无正常呼吸。",
+          "可见叹息样呼吸、瞳孔散大、面色苍白或发绀。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "现场判断不应耗时过长。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "无反应且无正常呼吸时应立即启动急救。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      153,
+      159,
+      160,
+      161,
+      164
+    ]
+  },
+  {
+    "id": "kp-surg-digest-basic",
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "title": "消化系统组成与肝胆功能",
+    "tags": [
+      "消化系统",
+      "肝脏",
+      "胆囊"
+    ],
+    "minute": 3,
+    "summary": "消化系统由消化管和消化腺组成；肝脏功能广，胆囊储存浓缩胆汁。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "消化系统由消化管和消化腺组成；肝脏功能广，胆囊储存浓缩胆汁。",
+          "消化管：口腔、咽、食管、胃、小肠、大肠、直肠、肛管。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "肝脏：代谢、解毒、合成、胆汁生成、免疫和储存。",
+          "胆囊：储存、浓缩、排出胆汁。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "注意胆囊不产生胆汁，胆汁由肝细胞产生。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      173
+    ]
+  },
+  {
+    "id": "kp-surg-appendix-pancreatitis",
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "title": "阑尾炎与急性胰腺炎",
+    "tags": [
+      "阑尾炎",
+      "胰腺炎"
+    ],
+    "minute": 3,
+    "summary": "急性阑尾炎抓转移性右下腹痛，急性胰腺炎抓持续上腹痛向腰背放射。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "急性阑尾炎抓转移性右下腹痛，急性胰腺炎抓持续上腹痛向腰背放射。",
+          "阑尾炎：麦氏点压痛、反跳痛、发热、白细胞升高。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "胰腺炎：恶心呕吐、腹胀、淀粉酶/脂肪酶升高，重症可休克。",
+          "治疗胰腺炎重在禁食、补液、镇痛、营养支持和病因处理。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "转移性右下腹痛是阑尾炎典型考点。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      172,
+      174,
+      176
+    ]
+  },
+  {
+    "id": "kp-surg-hcc",
+    "category": "消化系统疾病主题复习题（二）：肝胆胰外科",
+    "title": "肝细胞癌表现与治疗",
+    "tags": [
+      "肝细胞癌",
+      "AFP"
+    ],
+    "minute": 3,
+    "summary": "肝细胞癌早期可无症状，高危人群筛查很重要。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "肝细胞癌早期可无症状，高危人群筛查很重要。",
+          "表现：肝区痛、乏力、消瘦、腹胀、黄疸、腹水、肝大。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "治疗：切除、移植、消融、TACE、靶向、免疫、支持治疗。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "论述题按临床表现和治疗方法两部分答。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      175
+    ]
+  },
+  {
+    "id": "kp-symptom-vomit-constipation",
+    "category": "症状学主题复习题：消化系统症状",
+    "title": "呕吐与便秘病因分类",
+    "tags": [
+      "呕吐",
+      "便秘"
+    ],
+    "minute": 3,
+    "summary": "症状学分类题按机制和病因类别答。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "症状学分类题按机制和病因类别答。",
+          "呕吐：反射性、中枢性、前庭性、精神性、代谢/药物性。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "便秘：功能性、器质性、药物性、内分泌代谢性、神经系统相关。",
+          "中枢性呕吐可与颅内压增高等有关。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "功能性便秘常与纤维少、饮水少、运动少、排便习惯和心理因素有关。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      178,
+      179,
+      182,
+      187
+    ]
+  },
+  {
+    "id": "kp-symptom-jaundice-pain",
+    "category": "症状学主题复习题：消化系统症状",
+    "title": "黄疸和腹痛分类",
+    "tags": [
+      "黄疸",
+      "腹痛"
+    ],
+    "minute": 3,
+    "summary": "黄疸分溶血性、肝细胞性、胆汁淤积/梗阻性；腹痛分内脏痛、躯体痛、牵涉痛。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "黄疸分溶血性、肝细胞性、胆汁淤积/梗阻性；腹痛分内脏痛、躯体痛、牵涉痛。",
+          "胆汁淤积性黄疸大便可呈陶土色。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "内脏痛定位不清，躯体痛定位明确。",
+          "急性阑尾炎典型为转移性右下腹痛。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "看到陶土色大便，联想到胆汁进入肠道减少。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      177,
+      180,
+      181,
+      185,
+      186
+    ]
+  },
+  {
+    "id": "kp-symptom-diarrhea-dysphagia",
+    "category": "症状学主题复习题：消化系统症状",
+    "title": "腹泻与吞咽困难分类",
+    "tags": [
+      "腹泻",
+      "吞咽困难"
+    ],
+    "minute": 3,
+    "summary": "腹泻按机制分，吞咽困难按部位或机制分。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "腹泻按机制分，吞咽困难按部位或机制分。",
+          "腹泻：分泌性、渗透性、渗出性、动力性、吸收不良性。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "吞咽困难：口咽性、食管性；机械梗阻或运动障碍。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "进行性吞咽困难需警惕器质性狭窄。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      183,
+      184
+    ]
+  },
+  {
+    "id": "kp-physical-chest-palpit",
+    "category": "物理诊断学主题复习题",
+    "title": "胸痛和心悸危险信号",
+    "tags": [
+      "胸痛",
+      "心悸"
+    ],
+    "minute": 3,
+    "summary": "持续压榨样胸痛且硝酸酯不缓解高度提示急性心梗；心悸伴晕厥提示严重心律失常。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "持续压榨样胸痛且硝酸酯不缓解高度提示急性心梗；心悸伴晕厥提示严重心律失常。",
+          "撕裂样向背部放射更像主动脉夹层。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "心悸伴晕厥或抽搐可见于高度房室传导阻滞。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "胸痛题先看性质、放射、诱因、缓解方式。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      188,
+      189,
+      193,
+      196
+    ]
+  },
+  {
+    "id": "kp-physical-resp-cyanosis",
+    "category": "物理诊断学主题复习题",
+    "title": "痰色、呼吸困难和发绀",
+    "tags": [
+      "痰",
+      "呼吸困难",
+      "发绀"
+    ],
+    "minute": 3,
+    "summary": "肺炎克雷伯杆菌典型棕红色胶冻样痰，夜间阵发性呼吸困难常见于左心衰。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "肺炎克雷伯杆菌典型棕红色胶冻样痰，夜间阵发性呼吸困难常见于左心衰。",
+          "发绀常见于口唇、舌、颊黏膜、甲床等。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "中心性发绀因动脉氧饱和度降低，局部加温不改善。",
+          "周围性发绀多见肢端，加温或按摩可减轻。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "中心性看舌和黏膜，周围性看肢端循环。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      190,
+      191,
+      194,
+      195,
+      197,
+      199
+    ]
+  },
+  {
+    "id": "kp-physical-bleeding-fever",
+    "category": "物理诊断学主题复习题",
+    "title": "皮肤出血大小与发热热型",
+    "tags": [
+      "紫癜",
+      "瘀点",
+      "发热"
+    ],
+    "minute": 3,
+    "summary": "皮肤黏膜出血按大小分瘀点、紫癜、瘀斑；发热热型靠体温波动特点识别。",
+    "layers": [
+      {
+        "heading": "30 秒抓核心",
+        "bullets": [
+          "皮肤黏膜出血按大小分瘀点、紫癜、瘀斑；发热热型靠体温波动特点识别。",
+          "<2 mm 为瘀点，3-5 mm 为紫癜，>5 mm 为瘀斑。"
+        ]
+      },
+      {
+        "heading": "2 分钟看懂",
+        "bullets": [
+          "稽留热日差小，弛张热日差大，间歇热高热与无热交替。",
+          "皮肤黏膜出血病因：血管、血小板、凝血功能。"
+        ]
+      },
+      {
+        "heading": "考试怎么问",
+        "bullets": [
+          "直径 3-5 mm、按压不褪色，选紫癜。"
+        ]
+      },
+      {
+        "heading": "易错提醒",
+        "bullets": [
+          "先判断题目问的是概念、诊断标准、临床表现还是处理原则。",
+          "选择题优先抓关键词；简答题按分点作答，不要写成长段。"
+        ]
+      }
+    ],
+    "relatedQuestionIds": [
+      192,
+      198
+    ]
+  }
+];
+
+    const STORAGE_KEY = "clinical_quiz_records_v1";
+    const THEME_KEY = "clinical_quiz_theme_v1";
+    const state = {
+      view: "list",
+      mode: "sequential",
+      search: "",
+      category: "all",
+      filter: "all",
+      kind: "all",
+      wrongCount: "all",
+      expanded: false,
+      session: [],
+      current: 0,
+      selected: new Set(),
+      answerShown: false,
+      lastResult: null,
+      records: loadRecords()
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      statsStrip: $("statsStrip"),
+      questionList: $("questionList"),
+      listCount: $("listCount"),
+      listView: $("listView"),
+      practiceView: $("practiceView"),
+      knowledgeView: $("knowledgeView"),
+      quizWrap: $("quizWrap"),
+      knowledgeList: $("knowledgeList"),
+      knowledgeCount: $("knowledgeCount"),
+      searchInput: $("searchInput"),
+      categoryFilter: $("categoryFilter"),
+      stateFilter: $("stateFilter"),
+      kindFilter: $("kindFilter"),
+      wrongCountFilter: $("wrongCountFilter"),
+      modalBackdrop: $("modalBackdrop"),
+      modal: $("modal")
+    };
+
+    init();
+
+    function init() {
+      applyTheme(localStorage.getItem(THEME_KEY) || "light");
+      fillCategories();
+      bindEvents();
+      renderAll();
+    }
+
+    function loadRecords() {
+      try {
+        return normalizeRecords(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+      } catch {
+        return normalizeRecords(null);
+      }
+    }
+
+    function normalizeRecords(records) {
+      const base = records || {};
+      base.answers = base.answers || {};
+      base.wrong = Array.isArray(base.wrong) ? base.wrong : [];
+      base.favorites = Array.isArray(base.favorites) ? base.favorites : [];
+      base.history = Array.isArray(base.history) ? base.history : [];
+      base.wrongCounts = base.wrongCounts || {};
+      base.wrong.forEach(id => {
+        if (!base.wrongCounts[id]) base.wrongCounts[id] = 1;
+      });
+      return base;
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    }
+
+    function fillCategories() {
+      const categories = [...new Set(QUESTION_BANK.map(q => q.category))];
+      els.categoryFilter.innerHTML = '<option value="all">全部分类</option>' + categories.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join("");
+    }
+
+    function bindEvents() {
+      $("sidebarBtn").onclick = () => document.body.classList.toggle("sidebar-open");
+      $("tabList").onclick = () => showView("list");
+      $("tabPractice").onclick = () => startPractice(state.mode);
+      $("tabWrong").onclick = () => { state.filter = "wrong"; els.stateFilter.value = "wrong"; showView("list"); renderAll(); };
+      $("tabFav").onclick = () => { state.filter = "favorite"; els.stateFilter.value = "favorite"; showView("list"); renderAll(); };
+      $("tabKnowledge").onclick = () => showView("knowledge");
+      $("startBtn").onclick = () => startPractice(state.mode);
+      $("collapseBtn").onclick = () => { state.expanded = !state.expanded; renderList(); };
+      $("historyBtn").onclick = showHistoryModal;
+      $("statsBtn").onclick = showStatsModal;
+      $("exportBtn").onclick = exportData;
+      $("themeBtn").onclick = toggleTheme;
+      $("resetBtn").onclick = resetData;
+      els.searchInput.oninput = e => { state.search = e.target.value.trim(); renderAll(); };
+      els.categoryFilter.onchange = e => { state.category = e.target.value; renderAll(); };
+      els.stateFilter.onchange = e => { state.filter = e.target.value; renderAll(); };
+      els.kindFilter.onchange = e => { state.kind = e.target.value; renderAll(); };
+      els.wrongCountFilter.onchange = e => { state.wrongCount = e.target.value; renderAll(); };
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.onclick = () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+        };
+      });
+      els.modalBackdrop.onclick = e => { if (e.target === els.modalBackdrop) closeModal(); };
+      document.addEventListener("keydown", handleKeys);
+    }
+
+    function renderAll() {
+      renderStatsStrip();
+      renderList();
+      if (state.view === "knowledge") renderKnowledgeList();
+    }
+
+    function renderStatsStrip() {
+      const total = QUESTION_BANK.length;
+      const answered = Object.keys(state.records.answers).length;
+      const correct = Object.values(state.records.answers).filter(r => r.result === "correct").length;
+      const accuracy = answered ? Math.round(correct / answered * 100) : 0;
+      const stats = [
+        ["总题数", total, "fa-book", ""],
+        ["已答题", answered, "fa-check-double", "showAnsweredModal()", "查看已答题"],
+        ["正确率", accuracy + "%", "fa-bullseye", ""],
+        ["错题", state.records.wrong.length, "fa-circle-xmark", ""],
+        ["收藏", state.records.favorites.length, "fa-star", ""],
+        ["历史", state.records.history.length, "fa-clock-rotate-left", "showHistoryModal()", "查看答题历史"]
+      ];
+      els.statsStrip.innerHTML = stats.map(([label, value, icon, action, title]) => `
+        <div class="stat ${action ? "clickable" : ""}" ${action ? `onclick="${action}" title="${title || label}"` : ""}><span><i class="fa-solid ${icon}"></i> ${label}</span><strong>${value}</strong></div>
+      `).join("");
+    }
+
+    function filteredQuestions() {
+      const keyword = state.search.toLowerCase();
+      return QUESTION_BANK.filter(q => {
+        const rec = state.records.answers[q.id];
+        const fav = state.records.favorites.includes(q.id);
+        const hitSearch = !keyword || [q.question, q.category, q.explanation, q.options.join(" ")].join(" ").toLowerCase().includes(keyword);
+        const hitCategory = state.category === "all" || q.category === state.category;
+        const hitKind = state.kind === "all" || q.kind === state.kind;
+        const hitWrongCount = state.filter !== "wrong" || matchWrongCount(q.id);
+        let hitState = true;
+        if (state.filter === "new") hitState = !rec;
+        if (state.filter === "done") hitState = !!rec;
+        if (state.filter === "correct") hitState = rec?.result === "correct";
+        if (state.filter === "wrong") hitState = state.records.wrong.includes(q.id);
+        if (state.filter === "favorite") hitState = fav;
+        return hitSearch && hitCategory && hitKind && hitState && hitWrongCount;
+      });
+    }
+
+    function renderList() {
+      const list = filteredQuestions();
+      els.listCount.textContent = list.length;
+      if (!list.length) {
+        els.questionList.innerHTML = `<div class="empty"><i class="fa-regular fa-folder-open"></i><p>没有找到符合条件的题目。</p></div>`;
+        return;
+      }
+      els.questionList.innerHTML = list.map(q => {
+        const rec = state.records.answers[q.id];
+        const fav = state.records.favorites.includes(q.id);
+        const wrongInfo = wrongCountBadge(q.id);
+        const status = rec ? (rec.result === "correct" ? '<span class="badge success"><i class="fa-solid fa-check"></i>正确</span>' : '<span class="badge danger"><i class="fa-solid fa-xmark"></i>错误</span>') : '<span class="badge">未做</span>';
+        const options = q.options.map(o => `<div class="option-small">${escapeHTML(o)}</div>`).join("");
+        return `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="meta">
+                  <span class="badge">#${q.id}</span>
+                  <span class="badge">${escapeHTML(q.category)}</span>
+                  <span class="badge">${kindLabel(q)}</span>
+                  <span class="badge">${q.type === "multiple" ? "多选" : q.type === "single" ? "单选" : "自评"}</span>
+                  ${status}
+                  ${wrongInfo}
+                </div>
+                <p class="qtext">${escapeHTML(q.question)}</p>
+                ${knowledgeLinks(q)}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="icon ghost" onclick="toggleFavorite(${q.id})" title="收藏"><i class="${fav ? "fa-solid" : "fa-regular"} fa-star"></i></button>
+                <button class="icon ghost" onclick="openQuestionKnowledge(${q.id})" title="看知识点"><i class="fa-solid fa-lightbulb"></i></button>
+                <button class="icon ghost" onclick="practiceSingle(${q.id})" title="练这题"><i class="fa-solid fa-play"></i></button>
+              </div>
+            </div>
+            <div class="options-preview ${state.expanded ? "open" : ""}">${options}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function filteredKnowledgePoints() {
+      const keyword = state.search.toLowerCase();
+      return KNOWLEDGE_POINTS.filter(kp => {
+        const hitCategory = state.category === "all" || kp.category === state.category;
+        const text = [kp.title, kp.category, kp.summary, kp.tags.join(" "), kp.layers.map(l => l.bullets.join(" ")).join(" ")].join(" ").toLowerCase();
+        const hitSearch = !keyword || text.includes(keyword);
+        return hitCategory && hitSearch;
+      });
+    }
+
+    function renderKnowledgeList(highlightId = null) {
+      const list = filteredKnowledgePoints();
+      els.knowledgeCount.textContent = list.length;
+      if (!list.length) {
+        els.knowledgeList.innerHTML = `<div class="empty"><i class="fa-regular fa-folder-open"></i><p>没有找到符合条件的知识点。</p></div>`;
+        return;
+      }
+      els.knowledgeList.innerHTML = list.map(kp => `
+        <article class="card knowledge-card ${kp.id === highlightId ? "highlight" : ""}" id="${kp.id}" onclick="showKnowledgeDetail('${escapeAttr(kp.id)}')">
+          <div class="meta">
+            <span class="badge">${escapeHTML(kp.category)}</span>
+            <span class="badge"><i class="fa-regular fa-clock"></i>${kp.minute} 分钟</span>
+            ${kp.tags.map(t => `<span class="badge">${escapeHTML(t)}</span>`).join("")}
+          </div>
+          <h3>${escapeHTML(kp.title)}</h3>
+          <p class="knowledge-summary">${escapeHTML(kp.summary)}</p>
+          <div class="related-questions">
+            <button class="knowledge-link" onclick="event.stopPropagation(); showKnowledgeDetail('${escapeAttr(kp.id)}')"><i class="fa-solid fa-up-right-from-square"></i>展开详情</button>
+            <span class="badge">关联题目</span>
+            ${kp.relatedQuestionIds.slice(0, 10).map(id => `<button class="knowledge-link" onclick="event.stopPropagation(); practiceSingle(${id})">#${id}</button>`).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showKnowledgeDetail(id) {
+      const kp = KNOWLEDGE_POINTS.find(item => item.id === id);
+      if (!kp) return;
+      const related = kp.relatedQuestionIds.map(qid => {
+        const q = QUESTION_BANK.find(item => item.id === qid);
+        if (!q) return "";
+        return `<button class="knowledge-link" onclick="closeModal(); practiceSingle(${qid})">#${qid} ${kindLabel(q)}</button>`;
+      }).join("");
+      const layers = kp.layers.map(layer => `
+        <section class="knowledge-detail-section">
+          <h3>${escapeHTML(layer.heading)}</h3>
+          <ul>${layer.bullets.map(b => `<li>${escapeHTML(b)}</li>`).join("")}</ul>
+        </section>
+      `).join("");
+      const content = `
+        <div class="meta">
+          <span class="badge">${escapeHTML(kp.category)}</span>
+          <span class="badge"><i class="fa-regular fa-clock"></i>${kp.minute} 分钟</span>
+          ${kp.tags.map(t => `<span class="badge">${escapeHTML(t)}</span>`).join("")}
+        </div>
+        <p class="knowledge-summary">${escapeHTML(kp.summary)}</p>
+        <div class="knowledge-detail-grid">${layers}</div>
+        <div class="knowledge-detail-section" style="margin-top:12px;">
+          <h3>相关题目</h3>
+          <div class="related-questions">${related || '<span class="badge">暂无关联题</span>'}</div>
+        </div>
+      `;
+      openModal(kp.title, content);
+    }
+
+    function openKnowledge(id) {
+      showView("knowledge");
+      renderKnowledgeList(id);
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(() => el.classList.remove("highlight"), 2200);
+        }
+      }, 40);
+    }
+
+    function openQuestionKnowledge(questionId) {
+      const q = QUESTION_BANK.find(item => item.id === questionId);
+      const id = q?.knowledgeIds?.[0];
+      if (id) openKnowledge(id);
+    }
+
+    function knowledgeLinks(q) {
+      const ids = q.knowledgeIds || [];
+      if (!ids.length) return "";
+      const links = ids.map(id => {
+        const kp = KNOWLEDGE_POINTS.find(item => item.id === id);
+        if (!kp) return "";
+        return `<button class="knowledge-link" onclick="openKnowledge('${escapeAttr(id)}')"><i class="fa-solid fa-lightbulb"></i>${escapeHTML(kp.title)}</button>`;
+      }).join("");
+      return `<div class="knowledge-links">${links}</div>`;
+    }
+
+    function showView(view) {
+      state.view = view;
+      els.listView.style.display = view === "list" ? "" : "none";
+      els.practiceView.style.display = view === "practice" ? "" : "none";
+      els.knowledgeView.style.display = view === "knowledge" ? "" : "none";
+      $("tabList").classList.toggle("active", view === "list");
+      $("tabPractice").classList.toggle("active", view === "practice");
+      $("tabKnowledge").classList.toggle("active", view === "knowledge");
+      document.body.classList.remove("sidebar-open");
+      renderStatsStrip();
+      if (view === "knowledge") renderKnowledgeList();
+    }
+
+    function startPractice(mode) {
+      let pool = filteredQuestions();
+      if (mode === "wrong") pool = QUESTION_BANK.filter(q => state.records.wrong.includes(q.id) && matchWrongCount(q.id));
+      if (mode === "favorite") pool = QUESTION_BANK.filter(q => state.records.favorites.includes(q.id));
+      if (mode === "random") pool = shuffle(pool);
+      if (!pool.length) {
+        openModal("没有可练习的题目", `<div class="empty">当前模式下没有题目，可以调整筛选条件或先收藏/答错一些题。</div>`);
+        return;
+      }
+      state.session = pool.map(q => q.id);
+      state.current = 0;
+      resetQuestionState();
+      showView("practice");
+      renderQuiz();
+    }
+
+    function practiceSingle(id) {
+      state.session = [id];
+      state.current = 0;
+      resetQuestionState();
+      showView("practice");
+      renderQuiz();
+    }
+
+    function currentQuestion() {
+      return QUESTION_BANK.find(q => q.id === state.session[state.current]);
+    }
+
+    function resetQuestionState() {
+      state.selected = new Set();
+      state.answerShown = false;
+      state.lastResult = null;
+    }
+
+    function renderQuiz() {
+      const q = currentQuestion();
+      if (!q) return;
+      const fav = state.records.favorites.includes(q.id);
+      const inWrong = state.records.wrong.includes(q.id);
+      const wrongInfo = wrongCountBadge(q.id);
+      const progress = Math.round((state.current + 1) / state.session.length * 100);
+      els.quizWrap.innerHTML = `
+        <div class="quiz-card">
+          <div class="quiz-title">
+            <div>
+              <div class="meta">
+                <span class="badge">第 ${state.current + 1}/${state.session.length} 题</span>
+                <span class="badge">${escapeHTML(q.category)}</span>
+                <span class="badge">${kindLabel(q)}</span>
+                <span class="badge">${q.type === "multiple" ? "多选" : q.type === "single" ? "单选" : "自评"}</span>
+                ${wrongInfo}
+              </div>
+            </div>
+            <button class="ghost" onclick="toggleFavorite(${q.id}, true)"><i class="${fav ? "fa-solid" : "fa-regular"} fa-star"></i>${fav ? "已收藏" : "收藏"}</button>
+          </div>
+          <div class="progress-line"><div style="width:${progress}%"></div></div>
+          <div class="quiz-question">${escapeHTML(q.question)}</div>
+          ${knowledgeLinks(q)}
+          <div class="options">${q.options.map((o, i) => renderOption(q, o, i)).join("")}</div>
+          <div class="result-banner ${state.lastResult ? "open " + state.lastResult : ""}">
+            <i class="fa-solid ${state.lastResult === "correct" ? "fa-circle-check" : "fa-circle-xmark"}"></i>
+            ${state.lastResult === "correct" ? "答对了" : state.lastResult === "wrong" ? "答错了" : ""}
+          </div>
+          <div class="answer-box ${state.answerShown ? "open" : ""}">
+            <p><strong>参考答案：</strong>${escapeHTML(formatAnswer(q))}</p>
+            <p><strong>解析：</strong>${escapeHTML(q.explanation)}</p>
+          </div>
+          <div class="quiz-actions">
+            <div class="left-actions">
+              <button class="ghost" onclick="prevQuestion()"><i class="fa-solid fa-arrow-left"></i>上一题</button>
+              <button class="ghost" onclick="nextQuestion()">下一题<i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="right-actions">
+              <button class="primary" onclick="showAnswer()"><i class="fa-solid fa-eye"></i>显示答案</button>
+              <button class="ghost" onclick="toggleWrongBook(${q.id}, true)"><i class="fa-solid fa-book-medical"></i>${inWrong ? "移出错题本" : "加入错题本"}</button>
+              <button class="success" onclick="markCurrent('correct')"><i class="fa-solid fa-check"></i>答对</button>
+              <button class="danger" onclick="markCurrent('wrong')"><i class="fa-solid fa-xmark"></i>答错</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption(q, option, idx) {
+      const selected = state.selected.has(idx);
+      let cls = selected ? "selected" : "";
+      if (state.answerShown && q.type !== "subjective") {
+        const key = option.trim().charAt(0).toUpperCase();
+        const correct = Array.isArray(q.answer) && q.answer.includes(key);
+        if (correct) cls += " correct";
+        else if (selected) cls += " wrong";
+      }
+      return `<button class="option ${cls}" onclick="selectOption(${idx})">${escapeHTML(option)} ${state.answerShown && cls.includes("correct") ? '<i class="fa-solid fa-check"></i>' : ''} ${state.answerShown && cls.includes("wrong") ? '<i class="fa-solid fa-xmark"></i>' : ''}</button>`;
+    }
+
+    function selectOption(idx) {
+      const q = currentQuestion();
+      if (!q) return;
+      if (q.type === "multiple") {
+        state.selected.has(idx) ? state.selected.delete(idx) : state.selected.add(idx);
+      } else {
+        state.selected = new Set([idx]);
+        if (q.type === "single") {
+          judgeCurrentChoice(true);
+          return;
+        }
+      }
+      renderQuiz();
+    }
+
+    function judgeCurrentChoice(pushHistory = true) {
+      const q = currentQuestion();
+      if (!q || q.type === "subjective" || !state.selected.size) return;
+      const selectedKeys = [...state.selected].map(i => q.options[i].trim().charAt(0).toUpperCase()).sort();
+      const answerKeys = [...q.answer].sort();
+      const result = JSON.stringify(selectedKeys) === JSON.stringify(answerKeys) ? "correct" : "wrong";
+      state.answerShown = true;
+      state.lastResult = result;
+      markQuestion(q.id, result, selectedKeys, pushHistory);
+      renderQuiz();
+      renderStatsStrip();
+    }
+
+    function showAnswer() {
+      state.answerShown = true;
+      const q = currentQuestion();
+      if (q && q.type !== "subjective" && state.selected.size) {
+        judgeCurrentChoice(false);
+        return;
+      }
+      renderQuiz();
+      renderStatsStrip();
+    }
+
+    function markCurrent(result) {
+      const q = currentQuestion();
+      if (!q) return;
+      const selected = [...state.selected].map(i => q.options[i]);
+      state.lastResult = result;
+      markQuestion(q.id, result, selected, true);
+      state.answerShown = true;
+      renderQuiz();
+      renderAll();
+    }
+
+    function markQuestion(id, result, selected, pushHistory = true) {
+      const at = new Date().toISOString();
+      state.records.answers[id] = { result, selected, at };
+      const wrongSet = new Set(state.records.wrong);
+      if (result === "wrong") {
+        wrongSet.add(id);
+        state.records.wrongCounts[id] = (Number(state.records.wrongCounts[id]) || 0) + 1;
+      }
+      state.records.wrong = [...wrongSet];
+      if (pushHistory) state.records.history.push({ id, result, selected, mode: state.mode, at });
+      saveRecords();
+    }
+
+    function prevQuestion() {
+      if (!state.session.length) return;
+      state.current = Math.max(0, state.current - 1);
+      resetQuestionState();
+      renderQuiz();
+    }
+
+    function nextQuestion() {
+      if (!state.session.length) return;
+      state.current = Math.min(state.session.length - 1, state.current + 1);
+      resetQuestionState();
+      renderQuiz();
+    }
+
+    function toggleFavorite(id, rerenderQuiz = false) {
+      const set = new Set(state.records.favorites);
+      set.has(id) ? set.delete(id) : set.add(id);
+      state.records.favorites = [...set];
+      saveRecords();
+      renderAll();
+      if (rerenderQuiz) renderQuiz();
+    }
+
+    function toggleWrongBook(id, rerenderQuiz = false) {
+      const set = new Set(state.records.wrong);
+      if (set.has(id)) {
+        set.delete(id);
+      } else {
+        set.add(id);
+        if (!state.records.wrongCounts[id]) state.records.wrongCounts[id] = 0;
+      }
+      state.records.wrong = [...set];
+      saveRecords();
+      renderAll();
+      if (rerenderQuiz) renderQuiz();
+    }
+
+    function showStatsModal() {
+      const rows = [...new Set(QUESTION_BANK.map(q => q.category))].map(cat => {
+        const qs = QUESTION_BANK.filter(q => q.category === cat);
+        const done = qs.filter(q => state.records.answers[q.id]).length;
+        const correct = qs.filter(q => state.records.answers[q.id]?.result === "correct").length;
+        const rate = done ? Math.round(correct / done * 100) + "%" : "-";
+        return `<div class="category-row"><strong>${escapeHTML(cat)}</strong><span>${qs.length}题</span><span>${done}做</span><span>${rate}</span></div>`;
+      }).join("");
+      openModal("学习统计", `<div class="category-stats"><div class="category-row"><strong>分类</strong><span>总数</span><span>已做</span><span>正确率</span></div>${rows}</div>`);
+    }
+
+    function showAnsweredModal() {
+      const answeredIds = Object.keys(state.records.answers).map(Number).sort((a, b) => a - b);
+      if (!answeredIds.length) {
+        openModal("已答题", `<div class="empty"><i class="fa-regular fa-circle-check"></i><p>还没有做过题。</p></div>`);
+        return;
+      }
+      const items = answeredIds.map(id => {
+        const q = QUESTION_BANK.find(item => item.id === id);
+        const rec = state.records.answers[id];
+        if (!q || !rec) return "";
+        const result = rec.result === "correct" ? "正确" : "错误";
+        const cls = rec.result === "correct" ? "success" : "danger";
+        const time = rec.at ? new Date(rec.at).toLocaleString() : "无时间记录";
+        return `
+          <div class="answered-item">
+            <div>
+              <div class="meta">
+                <span class="badge">#${q.id}</span>
+                <span class="badge">${escapeHTML(q.category)}</span>
+                <span class="badge">${kindLabel(q)}</span>
+                <span class="badge ${cls}">${result}</span>
+                ${wrongCountBadge(q.id)}
+                <span class="badge">${escapeHTML(time)}</span>
+              </div>
+              <p>${escapeHTML(q.question)}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="ghost" onclick="closeModal(); practiceSingle(${q.id})"><i class="fa-solid fa-play"></i>练这题</button>
+              <button class="danger" onclick="resetAnsweredQuestion(${q.id})"><i class="fa-solid fa-rotate-left"></i>放回未做</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      openModal("已答题", `<div class="answered-list">${items}</div>`);
+    }
+
+    function showHistoryModal() {
+      const history = Array.isArray(state.records.history) ? [...state.records.history] : [];
+      if (!history.length) {
+        openModal("答题历史", `<div class="empty"><i class="fa-regular fa-clock"></i><p>还没有答题历史。</p></div>`);
+        return;
+      }
+      const items = history.reverse().map((entry, index) => {
+        const q = QUESTION_BANK.find(item => item.id === Number(entry.id));
+        if (!q) return "";
+        const result = historyResultLabel(entry.result);
+        const cls = entry.result === "correct" ? "success" : entry.result === "wrong" ? "danger" : "";
+        const time = entry.at ? new Date(entry.at).toLocaleString() : "无时间记录";
+        const selected = formatSelected(entry.selected);
+        return `
+          <div class="answered-item">
+            <div>
+              <div class="meta">
+                <span class="badge">#${q.id}</span>
+                <span class="badge">${escapeHTML(q.category)}</span>
+                <span class="badge">${kindLabel(q)}</span>
+                <span class="badge ${cls}">${result}</span>
+                <span class="badge">${modeLabel(entry.mode)}</span>
+                <span class="badge">${escapeHTML(time)}</span>
+              </div>
+              <p>${escapeHTML(q.question)}</p>
+              <p class="muted">作答：${escapeHTML(selected || "未记录")}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="ghost" onclick="closeModal(); practiceSingle(${q.id})"><i class="fa-solid fa-play"></i>练这题</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      openModal("答题历史", `
+        <div class="toolbar">
+          <div><strong>${history.length}</strong> 条记录，最新在上</div>
+          <button class="danger" onclick="clearHistory()"><i class="fa-solid fa-trash"></i>清空历史</button>
+        </div>
+        <div class="answered-list">${items}</div>
+      `);
+    }
+
+    function resetAnsweredQuestion(id) {
+      delete state.records.answers[id];
+      state.records.history.push({ id, result: "reset", selected: [], mode: "reset", at: new Date().toISOString() });
+      saveRecords();
+      renderAll();
+      showAnsweredModal();
+      if (state.view === "practice") renderQuiz();
+    }
+
+    function clearHistory() {
+      if (!confirm("确定清空答题历史吗？已答题状态、错题本和收藏会保留。")) return;
+      state.records.history = [];
+      saveRecords();
+      renderAll();
+      showHistoryModal();
+    }
+
+    function exportData() {
+      const payload = { exportedAt: new Date().toISOString(), records: state.records, totalQuestions: QUESTION_BANK.length };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "临床医学概论学习记录.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetData() {
+      if (!confirm("确定清空所有学习记录、错题和收藏吗？题库本身会保留。")) return;
+      if (!confirm("再次确认：此操作不可撤销。")) return;
+      state.records = { answers: {}, wrong: [], wrongCounts: {}, favorites: [], history: [] };
+      saveRecords();
+      renderAll();
+      if (state.view === "practice") renderQuiz();
+    }
+
+    function openModal(title, content) {
+      els.modal.innerHTML = `<div class="modal-head"><h2>${escapeHTML(title)}</h2><button class="icon ghost" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>${content}`;
+      els.modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      els.modalBackdrop.classList.remove("open");
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem(THEME_KEY, theme);
+      const icon = $("themeBtn")?.querySelector("i");
+      if (icon) icon.className = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+    }
+
+    function handleKeys(e) {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (state.view !== "practice") return;
+      if (e.key === "ArrowLeft") prevQuestion();
+      if (e.key === "ArrowRight") nextQuestion();
+      if (e.key === "Enter") showAnswer();
+      if (/^[1-4]$/.test(e.key)) selectOption(Number(e.key) - 1);
+      if (/^[a-eA-E]$/.test(e.key)) {
+        const q = currentQuestion();
+        if (!q || q.type === "subjective") return;
+        const idx = q.options.findIndex(o => o.trim().charAt(0).toUpperCase() === e.key.toUpperCase());
+        if (idx >= 0) selectOption(idx);
+      }
+    }
+
+    function formatAnswer(q) {
+      return Array.isArray(q.answer) ? q.answer.join("、") : q.answer;
+    }
+
+    function formatSelected(selected) {
+      if (!Array.isArray(selected)) return "";
+      return selected.map(item => {
+        if (typeof item === "string") {
+          const text = item.trim();
+          const key = text.charAt(0).toUpperCase();
+          return /^[A-E]$/.test(key) ? key : text;
+        }
+        return String(item);
+      }).join("、");
+    }
+
+    function historyResultLabel(result) {
+      if (result === "correct") return "正确";
+      if (result === "wrong") return "错误";
+      if (result === "reset") return "放回未做";
+      return "记录";
+    }
+
+    function modeLabel(mode) {
+      const labels = {
+        sequential: "顺序",
+        random: "随机",
+        wrong: "错题",
+        favorite: "收藏",
+        reset: "状态变更"
+      };
+      return labels[mode] || "练习";
+    }
+
+    function kindLabel(q) {
+      if (q.kind === "choice") return "选择题";
+      if (q.kind === "essay") return "论述题";
+      return "简答题";
+    }
+
+    function wrongCountBadge(id) {
+      const count = Number(state.records.wrongCounts?.[id]) || 0;
+      if (!count) return "";
+      const label = count >= 3 ? `高频错题 · 错${count}次` : `错${count}次`;
+      return `<span class="badge danger"><i class="fa-solid fa-layer-group"></i>${label}</span>`;
+    }
+
+    function matchWrongCount(id) {
+      if (state.wrongCount === "all") return true;
+      const count = Number(state.records.wrongCounts?.[id]) || 0;
+      return count >= Number(state.wrongCount);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHTML(value).replace(/`/g, "&#96;");
+    }
+
+    window.toggleFavorite = toggleFavorite;
+    window.practiceSingle = practiceSingle;
+    window.selectOption = selectOption;
+    window.showAnswer = showAnswer;
+    window.markCurrent = markCurrent;
+    window.prevQuestion = prevQuestion;
+    window.nextQuestion = nextQuestion;
+    window.closeModal = closeModal;
+    window.showView = showView;
+    window.openKnowledge = openKnowledge;
+    window.openQuestionKnowledge = openQuestionKnowledge;
+    window.showKnowledgeDetail = showKnowledgeDetail;
+    window.toggleWrongBook = toggleWrongBook;
+    window.showAnsweredModal = showAnsweredModal;
+    window.resetAnsweredQuestion = resetAnsweredQuestion;
+    window.showHistoryModal = showHistoryModal;
+    window.clearHistory = clearHistory;
+  </script>
+</body>
+</html>
